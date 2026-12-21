@@ -1,0 +1,14 @@
+{
+  "displayName": "GitEase",
+  "description": "An easy-to-learn Git panel in the sidebar: branches, commits, changes, stashes, merge requests and a transparent command log.",
+  "command.open": "Open GitEase",
+  "command.refresh": "Refresh GitEase",
+  "config.confirmBeforeRun": "Show a confirmation before running an action.",
+  "config.confirmDestructiveAlways": "Always confirm destructive actions (hard reset, force delete, remote delete, stash drop, risky push or sync).",
+  "config.autoRefresh": "Watch Git refs (HEAD, branches, tags) and refresh automatically. Turn off to refresh only manually.",
+  "config.commitPageSize": "Number of commits loaded per page.",
+  "config.protectedBranches": "Branches that get an extra warning for delete, reset, push and force push.",
+  "config.watchBranches": "Watched branches, one entry per branch. They are pinned at the top of every branch picker, and the first two that exist in the repository are used in commit hover details to mark whether a commit is synced to the corresponding remote branch.",
+  "viewContainer.title": "GitEase",
+  "view.name": "Git Panel"
+}

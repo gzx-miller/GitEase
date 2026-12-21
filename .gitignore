@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.tmp/
+.trae/
+.screenshots/
+github_gitease/
+.vscode-test/
+coverage/
+*.vsix
+*.log

@@ -1,0 +1,168 @@
+{
+  "name": "git-branch-map",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "0.45.0",
+  "license": "MIT",
+  "publisher": "git-branch-map",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gzx-miller/GitEase.git"
+  },
+  "homepage": "https://github.com/gzx-miller/GitEase#readme",
+  "bugs": {
+    "url": "https://github.com/gzx-miller/GitEase/issues"
+  },
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "SCM Providers",
+    "Visualization"
+  ],
+  "keywords": [
+    "git",
+    "branch",
+    "graph",
+    "visualization",
+    "merge",
+    "rebase",
+    "stash"
+  ],
+  "main": "./dist/extension.js",
+  "l10n": "./l10n",
+  "activationEvents": [
+    "onStartupFinished",
+    "onUri",
+    "onView:gitBranchMap.view",
+    "onCommand:gitBranchMap.open"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "gitBranchMap.open",
+        "title": "%command.open%",
+        "category": "GitEase",
+        "icon": "$(git-branch)"
+      },
+      {
+        "command": "gitBranchMap.refresh",
+        "title": "%command.refresh%",
+        "category": "GitEase",
+        "icon": "$(refresh)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "gitBranchMap",
+          "title": "%viewContainer.title%",
+          "icon": "media/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "gitBranchMap": [
+        {
+          "id": "gitBranchMap.view",
+          "name": "%view.name%",
+          "type": "webview"
+        }
+      ]
+    },
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "gitBranchMap.open"
+        }
+      ],
+      "scm/title": [
+        {
+          "command": "gitBranchMap.open",
+          "group": "navigation"
+        }
+      ],
+      "explorer/title": [
+        {
+          "command": "gitBranchMap.open",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "GitEase",
+      "properties": {
+        "gitBranchMap.confirmBeforeRun": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.confirmBeforeRun%"
+        },
+        "gitBranchMap.confirmDestructiveAlways": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.confirmDestructiveAlways%"
+        },
+        "gitBranchMap.autoRefresh": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.autoRefresh%"
+        },
+        "gitBranchMap.commitPageSize": {
+          "type": "number",
+          "default": 100,
+          "minimum": 50,
+          "maximum": 1000,
+          "description": "%config.commitPageSize%"
+        },
+        "gitBranchMap.protectedBranches": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "main",
+            "master"
+          ],
+          "description": "%config.protectedBranches%"
+        },
+        "gitBranchMap.watchBranches": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "master",
+            "main",
+            "release"
+          ],
+          "description": "%config.watchBranches%"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "npm run build:ext && npm run build:web",
+    "build:ext": "node esbuild.mjs --production",
+    "build:web": "vite build",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.webview.json --noEmit",
+    "test": "vitest run",
+    "package": "npm run build && vsce package --no-dependencies",
+    "publish": "npm run build && vsce publish --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.6",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/vscode": "^1.90.0",
+    "@vitejs/plugin-react": "^4.3.3",
+    "@vscode/vsce": "^3.2.1",
+    "esbuild": "^0.24.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.5"
+  }
+}

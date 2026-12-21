@@ -1,0 +1,14 @@
+{
+  "displayName": "GitEase",
+  "description": "易学易用的 Git 侧边栏面板：分支、提交、更改、储藏、合并请求，以及透明的命令日志。",
+  "command.open": "打开 GitEase",
+  "command.refresh": "刷新 GitEase",
+  "config.confirmBeforeRun": "执行操作前显示确认框。",
+  "config.confirmDestructiveAlways": "危险操作（hard reset、强制删除、删除远端分支、删除储藏、有风险的推送或同步）始终需要确认。",
+  "config.autoRefresh": "监听 Git 引用（HEAD、分支、标签）的变化并自动刷新；关闭后仅在点击刷新时更新。",
+  "config.commitPageSize": "提交列表每页加载的条数。",
+  "config.protectedBranches": "受保护分支；在其上执行删除、重置、推送、强制推送时显示额外警示。",
+  "config.watchBranches": "关注分支，每项一个分支；会置顶到所有分支选择框，其中前两个仓库中存在的分支还会用于提交记录悬停详情，标记该提交是否已同步到对应远端分支。",
+  "viewContainer.title": "GitEase",
+  "view.name": "Git 面板"
+}
