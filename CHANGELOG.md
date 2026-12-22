@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.45.1] - 2026-12-22
+
+### Changed
+
+- New GitEase icon: a rounded indigo tile with a white branch glyph and an emerald branch curve, plus a matching monochrome activity bar icon.
+
 ## [0.45.0] - 2026-12-21
 
 ### Changed
