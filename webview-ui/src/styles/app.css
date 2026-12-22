@@ -2344,42 +2344,6 @@ body.is-resizing * {
   margin: 4px 0 2px;
 }
 
-/* ---------- Conflict banner ---------- */
-.conflict-banner {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 10px;
-  background: var(--warning-soft);
-  border-bottom: 1px solid var(--warning);
-  font-size: 12px;
-  flex: 0 0 auto;
-  flex-wrap: wrap;
-}
-
-.conflict-icon {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--warning);
-  color: #1e1e1e;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  flex: 0 0 auto;
-}
-
-.conflict-text {
-  flex: 1;
-  min-width: 140px;
-}
-
-.conflict-actions {
-  display: flex;
-  gap: 4px;
-}
-
 /* ---------- Failure banner ---------- */
 .failure-banner {
   display: flex;

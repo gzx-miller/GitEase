@@ -60,6 +60,14 @@ export function isRefLockError(text: string): boolean {
 }
 
 /**
+ * True when Git stopped because the merge, rebase, cherry-pick or stash
+ * operation produced conflicts that need manual resolution.
+ */
+export function isConflictFailure(text: string): boolean {
+  return /^CONFLICT\b/mi.test(text) || /automatic merge failed/i.test(text);
+}
+
+/**
  * Maps well-known Git failure text to an actionable, localized hint. Returns
  * undefined when no specific guidance is known, in which case the raw error
  * message is shown instead.
@@ -84,7 +92,7 @@ export function describeGitFailure(
       'Your local changes would be overwritten by this operation. Commit or stash them first, then try again.'
     );
   }
-  if (/^conflict\b/m.test(value) || /automatic merge failed/.test(value)) {
+  if (isConflictFailure(value)) {
     return t(
       'The operation stopped on conflicts. Resolve them in Source Control, then continue.'
     );

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   describeGitFailure,
   extractFailure,
+  isConflictFailure,
   isRefLockError
 } from '../src/git/failure';
 import { t } from './helpers';
@@ -67,6 +68,22 @@ describe('extractFailure', () => {
       'last stdout line'
     );
     expect(extractFailure('', '', 1).message).toBe('exit code 1');
+  });
+});
+
+describe('isConflictFailure', () => {
+  it('detects conflict output from merge, rebase and stash operations', () => {
+    expect(
+      isConflictFailure('CONFLICT (content): Merge conflict in a.txt')
+    ).toBe(true);
+    expect(
+      isConflictFailure(
+        'Automatic merge failed; fix conflicts and then commit the result.'
+      )
+    ).toBe(true);
+    expect(isConflictFailure('error: Your local changes would be overwritten')).toBe(
+      false
+    );
   });
 });
 

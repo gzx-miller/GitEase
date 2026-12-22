@@ -7,7 +7,7 @@ import { RepoScanner, GitUnavailableError } from '../git/repoScanner';
 import { RemoteRiskTracker } from '../git/remoteRisk';
 import { detectOperationState } from '../git/operationState';
 import { discoverRepos } from '../git/repoDiscovery';
-import { describeGitFailure, extractFailure, isRefLockError } from '../git/failure';
+import { describeGitFailure, extractFailure, isConflictFailure, isRefLockError } from '../git/failure';
 import { analyzeSelection, clearComparisonCache } from '../git/actions/analysis';
 import { buildMergePreview } from '../git/mergePreview';
 import { buildActionStates } from '../git/actions/buildActionStates';
@@ -905,7 +905,7 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     if (result.success) {
       await this.dropKeptStash(internal.action);
       this.notify('info', this.translate('Done'));
-    } else {
+    } else if (!result.conflict) {
       this.notify(
         'error',
         this.translate('Failed: {0}', result.error ?? '')
@@ -2345,6 +2345,7 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     command?: string;
     detail?: string;
     output?: string;
+    conflict?: boolean;
   }> {
     if (!this.service) {
       return { success: false, error: this.translate('This action is not available.') };
@@ -2401,6 +2402,10 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
         );
     const error = hint ?? result.error;
     const operationState = await detectOperationState(this.service);
+    const conflict =
+      !result.success &&
+      operationState.conflictedFiles.length > 0 &&
+      isConflictFailure(`${result.detail ?? ''}\n${result.error ?? ''}`);
     this.running = false;
     this.post({
       type: 'runFinished',
@@ -2410,12 +2415,14 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
       error,
       command: result.command,
       detail: result.detail,
-      operationState
+      operationState,
+      conflict
     });
     return {
       ...result,
       error,
-      output: chunks.join('\n').slice(0, 20000)
+      output: chunks.join('\n').slice(0, 20000),
+      conflict
     };
   }
 

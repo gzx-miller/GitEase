@@ -854,20 +854,26 @@ export function reducer(state: AppState, action: Action): AppState {
     case 'runFinished': {
       const message = action.message;
       const failed = message.status === 'failed';
+      const conflict = message.conflict === true;
       return {
         ...state,
         busy: false,
         operationState: message.operationState,
         refreshToken: state.refreshToken + 1,
-        failure: failed
-          ? {
-              id: message.runId,
-              title: message.title,
-              error: message.error ?? '',
-              command: message.command,
-              detail: message.detail
-            }
-          : state.failure,
+        sections: conflict
+          ? { ...state.sections, changes: true }
+          : state.sections,
+        failure: conflict
+          ? null
+          : failed
+            ? {
+                id: message.runId,
+                title: message.title,
+                error: message.error ?? '',
+                command: message.command,
+                detail: message.detail
+              }
+            : state.failure,
         runs: state.runs.map((run) =>
           run.runId === message.runId
             ? {

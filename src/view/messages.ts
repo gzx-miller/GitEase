@@ -97,6 +97,7 @@ export interface RunFinishedMessage {
   command?: string;
   detail?: string;
   operationState: OperationState;
+  conflict?: boolean;
 }
 
 export interface CommitsMessage {

@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.45.2] - 2026-12-22
+
+### Changed
+
+- When a merge, rebase, cherry-pick, pull or stash operation stops on conflicts, GitEase no longer shows the conflict banner, error toast or failure banner. It expands **Current changes** instead, where the conflicted files and resolution controls are visible. Abort remains available in the command log.
+
 ## [0.45.1] - 2026-12-22
 
 ### Changed

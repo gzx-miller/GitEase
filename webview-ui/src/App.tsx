@@ -36,7 +36,6 @@ import { BranchPicker } from './components/BranchPicker';
 import { ChangesList } from './components/ChangesList';
 import { CommitPanel } from './components/CommitPanel';
 import { ConfirmDialog } from './components/ConfirmDialog';
-import { ConflictBanner } from './components/ConflictBanner';
 import { ConsolePanel } from './components/ConsolePanel';
 import { FailureBanner } from './components/FailureBanner';
 import { Header } from './components/Header';
@@ -1028,14 +1027,6 @@ export function App() {
 
   return (
     <div className="app">
-      <ConflictBanner
-        kind={state.operationState.kind}
-        files={state.operationState.conflictedFiles.length}
-        t={t}
-        onOpenScm={() => post({ type: 'openScmView' })}
-        onAbort={handleAbort}
-      />
-
       {state.failure && (
         <FailureBanner
           failure={state.failure}
