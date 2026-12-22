@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.45.3] - 2026-12-22
+
+### Changed
+
+- Added **Gzx Miller** as the project author in the extension metadata, license and README.
+
 ## [0.45.2] - 2026-12-22
 
 ### Changed

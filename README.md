@@ -133,6 +133,10 @@ npm run publish                 # builds and publishes the current version
 - One repository is displayed at a time; use the repository picker to switch.
 - Conflict resolution is delegated to VS Code's built-in Git support.
 
+## Author
+
+Created and maintained by **Gzx Miller** ([@gzx-miller](https://github.com/gzx-miller)).
+
 ## License
 
 MIT
