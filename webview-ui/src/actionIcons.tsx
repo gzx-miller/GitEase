@@ -44,6 +44,13 @@ export const MINUS_ICON = glyph(<path d="M3 8h10" />);
 export const CLOSE_ICON = glyph(<path d="M4 4l8 8M12 4l-8 8" />);
 export const CHEVRON_RIGHT_ICON = glyph(<path d="M6 4l4 4-4 4" />);
 
+export const STAGE_ALL_ICON = glyph(
+  <>
+    <path d="M2.5 8.5 5.5 11.5 10 5" />
+    <path d="M10.5 11.5h3M12 10v3" />
+  </>
+);
+
 export const TRASH_ICON = glyph(
   <>
     <path d="M3 4.5h10" />

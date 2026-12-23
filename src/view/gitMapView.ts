@@ -341,7 +341,8 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
             message.requestId,
             message.branch,
             message.onlyMine,
-            message.offset
+            message.offset,
+            message.query ?? ''
           );
           return;
         case 'getCommitFiles':
@@ -391,14 +392,34 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
         case 'stagePaths':
           await this.handleStagePaths(message.paths);
           return;
+        case 'stageAll':
+          await this.handleStageAll();
+          return;
         case 'unstagePaths':
           await this.handleUnstagePaths(message.paths);
           return;
         case 'discardPaths':
           await this.handleDiscardPaths(message.paths, message.untracked);
           return;
+        case 'discardAll':
+          await this.handleDiscardAll();
+          return;
+        case 'ignorePath':
+          await this.handleIgnorePath(message.path, message.directory);
+          return;
         case 'commitChanges':
           await this.handleCommitChanges(message.message);
+          return;
+        case 'revertCommit':
+          await this.handleRevertCommit(message.hash);
+          return;
+        case 'revertCommitFile':
+          await this.handleRevertCommitFile(
+            message.hash,
+            message.path,
+            message.oldPath,
+            message.status
+          );
           return;
         case 'undoLastCommit':
           await this.handleUndoLastCommit();
@@ -1048,7 +1069,8 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     requestId: number,
     branch: string,
     onlyMine: boolean,
-    offset: number
+    offset: number,
+    query: string
   ): Promise<void> {
     if (!this.scanner || !this.snapshot) {
       return;
@@ -1065,7 +1087,8 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
       branch,
       onlyMine,
       offset,
-      config.commitPageSize
+      config.commitPageSize,
+      query
     );
     this.post({
       type: 'commits',
@@ -1625,6 +1648,215 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     await this.runQuickGit(this.translate('Unstage'), [
       ['restore', '--staged', '--', ...safe]
     ]);
+  }
+
+  private async handleStageAll(): Promise<void> {
+    if (!this.snapshot || this.snapshot.changes.length === 0) {
+      return;
+    }
+    await this.handleStagePaths(
+      this.snapshot.changes.map((change) => change.relativePath)
+    );
+  }
+
+  private async handleDiscardAll(): Promise<void> {
+    const snapshot = this.snapshot;
+    if (!this.service || !snapshot || snapshot.changes.length === 0) {
+      return;
+    }
+    if (!snapshot.hasCommits) {
+      this.notify('warn', this.translate('This repository has no commits yet'));
+      return;
+    }
+    if (snapshot.operationState.kind !== 'none') {
+      this.notify(
+        'warn',
+        this.translate('Finish or abort the current operation first')
+      );
+      return;
+    }
+    const tracked = snapshot.changes.filter((change) => !change.untracked).length;
+    const untracked = snapshot.changes.filter((change) => change.untracked).length;
+    const label = this.translate('Discard all');
+    const confirmation = await vscode.window.showWarningMessage(
+      this.translate(
+        'Discard all changes? {0} tracked files will be reset to HEAD and {1} untracked files will be deleted.',
+        tracked,
+        untracked
+      ),
+      { modal: true },
+      label
+    );
+    if (confirmation !== label) {
+      return;
+    }
+    const argv: string[][] = [['reset', '--hard', 'HEAD']];
+    if (untracked > 0) {
+      argv.push(['clean', '-fd']);
+    }
+    await this.runQuickGit(this.translate('Discard all changes'), argv);
+  }
+
+  private async handleIgnorePath(
+    relativePath: string,
+    directory: boolean
+  ): Promise<void> {
+    if (!this.activeRoot) {
+      return;
+    }
+    const safe = this.safeRelativePaths([relativePath]);
+    if (safe.length === 0) {
+      return;
+    }
+    const clean = safe[0].replace(/\\/g, '/').replace(/\/+$/g, '');
+    if (!clean) {
+      return;
+    }
+    const target = directory ? `${clean}/` : clean;
+    const escaped =
+      target.startsWith('#') || target.startsWith('!') ? `\\${target}` : target;
+    const entry = `/${escaped}`;
+    const ignoreFile = path.join(this.activeRoot, '.gitignore');
+    let current = '';
+    try {
+      current = fs.readFileSync(ignoreFile, 'utf8');
+    } catch {
+      current = '';
+    }
+    const present = current
+      .split(/\r?\n/)
+      .some((line) => line.trim() === entry);
+    if (present) {
+      this.notify('info', this.translate('Already ignored: {0}', entry));
+      return;
+    }
+    const prefix = current.length > 0 && !/\r?\n$/.test(current) ? '\n' : '';
+    fs.writeFileSync(ignoreFile, `${current}${prefix}${entry}\n`, 'utf8');
+    this.notify('info', this.translate('Added to .gitignore: {0}', entry));
+    await this.refreshNow();
+  }
+
+  private async handleRevertCommit(hash: string): Promise<void> {
+    if (!this.service || !/^[0-9a-f]{4,40}$/i.test(hash)) {
+      return;
+    }
+    if (this.snapshot?.operationState.kind !== 'none') {
+      this.notify(
+        'warn',
+        this.translate('Finish or abort the current operation first')
+      );
+      return;
+    }
+    const info = await this.service.run([
+      'rev-list',
+      '--parents',
+      '-n',
+      '1',
+      hash
+    ]);
+    if (info.exitCode !== 0) {
+      this.notify(
+        'error',
+        this.translate('Failed: {0}', info.stderr.trim())
+      );
+      return;
+    }
+    const [sha, ...parents] = info.stdout.trim().split(/\s+/);
+    if (!sha) {
+      return;
+    }
+    if (parents.length > 1) {
+      this.notify('warn', this.translate('Cannot revert a merge commit'));
+      return;
+    }
+    const label = this.translate('Revert');
+    const confirmation = await vscode.window.showWarningMessage(
+      this.translate(
+        'Revert commit {0}? A new commit will be created.',
+        sha.slice(0, 7)
+      ),
+      { modal: true },
+      label
+    );
+    if (confirmation !== label) {
+      return;
+    }
+    await this.runQuickGit(this.translate('Revert commit'), [
+      ['revert', '--no-edit', sha]
+    ]);
+  }
+
+  private async handleRevertCommitFile(
+    hash: string,
+    relativePath: string,
+    oldPath: string | undefined,
+    status: string
+  ): Promise<void> {
+    if (!this.service || !/^[0-9a-f]{4,40}$/i.test(hash)) {
+      return;
+    }
+    if (this.snapshot?.operationState.kind !== 'none') {
+      this.notify(
+        'warn',
+        this.translate('Finish or abort the current operation first')
+      );
+      return;
+    }
+    const safe = this.safeRelativePaths(
+      oldPath ? [relativePath, oldPath] : [relativePath]
+    );
+    if (safe.length === 0) {
+      return;
+    }
+    const parent = await this.service.run([
+      'rev-parse',
+      '--verify',
+      `${hash}^`
+    ]);
+    if (parent.exitCode !== 0) {
+      this.notify(
+        'warn',
+        this.translate('The first commit has no parent to revert to.')
+      );
+      return;
+    }
+    const normalizedPath = relativePath.replace(/\\/g, '/');
+    const normalizedOld = oldPath ? oldPath.replace(/\\/g, '/') : undefined;
+    const letter = (status[0] ?? 'M').toUpperCase();
+    const removesFile =
+      letter === 'A' || letter === 'C' || (letter === 'R' && Boolean(normalizedOld));
+    const argv: string[][] = [];
+    if (letter === 'R' && normalizedOld) {
+      argv.push(['checkout', `${hash}^`, '--', normalizedOld]);
+      argv.push(['rm', '-f', '--', normalizedPath]);
+    } else if (letter === 'A' || letter === 'C') {
+      argv.push(['rm', '-f', '--', normalizedPath]);
+    } else {
+      argv.push(['checkout', `${hash}^`, '--', normalizedPath]);
+    }
+    const name = normalizedPath.split('/').pop() ?? normalizedPath;
+    const short = hash.slice(0, 7);
+    const question = removesFile
+      ? this.translate(
+          'Revert the changes to {0} introduced by commit {1}? The file will be removed from the working tree; local changes to this file will be lost.',
+          name,
+          short
+        )
+      : this.translate(
+          'Revert the changes to {0} introduced by commit {1}? The file will be restored and staged; local changes to this file will be lost.',
+          name,
+          short
+        );
+    const label = this.translate('Revert');
+    const confirmation = await vscode.window.showWarningMessage(
+      question,
+      { modal: true },
+      label
+    );
+    if (confirmation !== label) {
+      return;
+    }
+    await this.runQuickGit(this.translate('Revert file changes'), argv);
   }
 
   private async handleUndoLastCommit(): Promise<void> {

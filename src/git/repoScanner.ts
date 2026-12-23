@@ -449,7 +449,8 @@ export class RepoScanner {
     branch: string,
     onlyMine: boolean,
     offset: number,
-    pageSize: number
+    pageSize: number,
+    query = ''
   ): Promise<CommitPage> {
     const verify = await this.service.run(['rev-parse', '--verify', `${branch}^{commit}`]);
     if (verify.exitCode !== 0) {
@@ -457,12 +458,17 @@ export class RepoScanner {
     }
     const sha = verify.stdout.trim();
     const author = onlyMine && this.email ? [`--author=${this.email}`] : [];
+    const keyword = query.trim();
+    const grep = keyword
+      ? [`--grep=${keyword}`, '--fixed-strings', '--regexp-ignore-case']
+      : [];
 
     const logResult = await this.service.run([
       'log',
       `--max-count=${pageSize}`,
       `--skip=${offset}`,
       ...author,
+      ...grep,
       `--pretty=format:${LOG_FORMAT}`,
       sha
     ]);
@@ -470,7 +476,8 @@ export class RepoScanner {
       'rev-list',
       '--count',
       sha,
-      ...author
+      ...author,
+      ...grep
     ]);
     const items = parseLog(logResult.stdout);
     const total = Number.parseInt(countResult.stdout.trim(), 10) || 0;

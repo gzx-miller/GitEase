@@ -3,6 +3,7 @@ import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import {
   CHEVRON_RIGHT_ICON,
   CLOCK_ICON,
+  CLOSE_ICON,
   COPY_ICON,
   TAG_ICON,
   USER_ICON
@@ -34,6 +35,7 @@ interface Props {
   branches: BranchRef[];
   onBranchChange: (branch: string) => void;
   onToggleMine: () => void;
+  onQueryChange: (query: string) => void;
   onLoadMore: () => void;
   onToggleCommitFiles: (commit: CommitInfo) => void;
   onOpenCommitFile: (hash: string, file: CommitFile) => void;
@@ -42,7 +44,13 @@ interface Props {
   onSelectTag: (tag: TagRef) => void;
   onCopy: (text: string) => void;
   onContextAction: (sha: string, action: 'cherryPick' | 'createTag') => void;
+  onRevertCommit: (sha: string) => void;
+  onRevertCommitFile: (sha: string, file: CommitFile) => void;
 }
+
+type CommitMenu =
+  | { kind: 'commit'; sha: string; subject: string; x: number; y: number }
+  | { kind: 'file'; sha: string; file: CommitFile; x: number; y: number };
 
 const DOT_COLORS = ['#4f9cf9', '#3fb950', '#d29922', '#a371f7', '#f778ba', '#39c5cf'];
 
@@ -61,6 +69,7 @@ export function CommitPanel({
   branches,
   onBranchChange,
   onToggleMine,
+  onQueryChange,
   onLoadMore,
   onToggleCommitFiles,
   onOpenCommitFile,
@@ -68,7 +77,9 @@ export function CommitPanel({
   onRequestCommitContainment,
   onSelectTag,
   onCopy,
-  onContextAction
+  onContextAction,
+  onRevertCommit,
+  onRevertCommitFile
 }: Props) {
   const { commits, snapshot, locale } = app;
   const expandedFiles = new Set(commits.expanded);
@@ -98,12 +109,25 @@ export function CommitPanel({
   const sentinelRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const [selectedSha, setSelectedSha] = useState<string | null>(null);
-  const [menu, setMenu] = useState<{
-    sha: string;
-    subject: string;
-    x: number;
-    y: number;
-  } | null>(null);
+  const [keyword, setKeyword] = useState(app.commits.query);
+  const queryTimer = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    setKeyword(app.commits.query);
+  }, [app.commits.query]);
+  useEffect(() => () => window.clearTimeout(queryTimer.current), []);
+  const applyQuery = (value: string, immediate = false): void => {
+    setKeyword(value);
+    window.clearTimeout(queryTimer.current);
+    if (immediate) {
+      onQueryChange(value.trim());
+      return;
+    }
+    queryTimer.current = window.setTimeout(
+      () => onQueryChange(value.trim()),
+      300
+    );
+  };
+  const [menu, setMenu] = useState<CommitMenu | null>(null);
   const menuRef = useMenuKeyboard(Boolean(menu), () => setMenu(null));
   useDismissOnBlur(Boolean(menu), () => setMenu(null));
   const hover = useHoverDetail<CommitInfo>();
@@ -261,12 +285,45 @@ export function CommitPanel({
         </div>
       </div>
 
+      <div className="commit-filter">
+        <input
+          type="text"
+          className="commit-search-input"
+          value={keyword}
+          placeholder={t('Filter commits by message')}
+          aria-label={t('Filter commits by message')}
+          onChange={(event) => applyQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              applyQuery(keyword, true);
+            } else if (event.key === 'Escape' && keyword) {
+              event.stopPropagation();
+              applyQuery('', true);
+            }
+          }}
+        />
+        {keyword && (
+          <button
+            type="button"
+            className="icon-button commit-search-clear"
+            title={t('Clear')}
+            aria-label={t('Clear')}
+            onClick={() => applyQuery('', true)}
+          >
+            {CLOSE_ICON}
+          </button>
+        )}
+      </div>
+
       <div className="commit-list" ref={listRef} onKeyDown={handleKeyDown}>
         {commits.items.length === 0 && !commits.loading && (
           <div className="empty-state small">
-            {snapshot && !snapshot.hasCommits
-              ? t('This repository has no commits yet')
-              : t('No commits')}
+            {commits.query.trim()
+              ? t('No matching commits')
+              : snapshot && !snapshot.hasCommits
+                ? t('This repository has no commits yet')
+                : t('No commits')}
           </div>
         )}
         {commits.items.map((commit) => {
@@ -294,6 +351,7 @@ export function CommitPanel({
                   event.preventDefault();
                   setSelectedSha(commit.sha);
                   setMenu({
+                    kind: 'commit',
                     sha: commit.sha,
                     subject: commit.subject,
                     x: Math.min(event.clientX, window.innerWidth - 150),
@@ -400,6 +458,18 @@ export function CommitPanel({
                           setSelectedSha(commit.sha);
                           onOpenCommitFile(commit.sha, file);
                         }}
+                        onContextMenu={(event) => {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          setSelectedSha(commit.sha);
+                          setMenu({
+                            kind: 'file',
+                            sha: commit.sha,
+                            file,
+                            x: Math.min(event.clientX, window.innerWidth - 170),
+                            y: Math.min(event.clientY, window.innerHeight - 140)
+                          });
+                        }}
                       >
                         <span
                           className={`commit-file-status status-${status.toLowerCase()}`}
@@ -433,13 +503,23 @@ export function CommitPanel({
         </span>
       </div>
 
-      {menu && (
+      {menu && menu.kind === 'commit' && (
         <div
           className="context-menu"
           role="menu"
           ref={menuRef}
           style={{ left: menu.x, top: menu.y }}
         >
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              onRevertCommit(menu.sha);
+              setMenu(null);
+            }}
+          >
+            {t('Revert commit')}
+          </button>
           <button
             type="button"
             role="menuitem"
@@ -480,6 +560,47 @@ export function CommitPanel({
             }}
           >
             {t('Copy message')}
+          </button>
+        </div>
+      )}
+
+      {menu && menu.kind === 'file' && (
+        <div
+          className="context-menu"
+          role="menu"
+          ref={menuRef}
+          style={{ left: menu.x, top: menu.y }}
+        >
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              onOpenCommitFile(menu.sha, menu.file);
+              setMenu(null);
+            }}
+          >
+            {t('Open changes')}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              onRevertCommitFile(menu.sha, menu.file);
+              setMenu(null);
+            }}
+          >
+            {t('Revert file changes')}
+          </button>
+          <div className="context-menu-separator" role="separator" />
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              onCopy(menu.file.path);
+              setMenu(null);
+            }}
+          >
+            {t('Copy path')}
           </button>
         </div>
       )}

@@ -30,6 +30,7 @@ interface Props {
   onUnstage: (paths: string[]) => void;
   onDiscard: (paths: string[], untracked: boolean) => void;
   onStash: (paths: string[]) => void;
+  onIgnore: (path: string, directory: boolean) => void;
   onCommit: (message: string) => void;
   onCopy: (text: string) => void;
 }
@@ -114,6 +115,7 @@ export function ChangesList({
   onUnstage,
   onDiscard,
   onStash,
+  onIgnore,
   onCommit,
   onCopy
 }: Props) {
@@ -639,6 +641,33 @@ export function ChangesList({
           >
             {t('Discard changes')}
           </button>
+          {menu.change.untracked && (
+            <>
+              <div className="context-menu-separator" role="separator" />
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  onIgnore(menu.change.relativePath, false);
+                  setMenu(null);
+                }}
+              >
+                {t('Ignore this file')}
+              </button>
+              {splitPath(menu.change.relativePath).dir && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    onIgnore(splitPath(menu.change.relativePath).dir, true);
+                    setMenu(null);
+                  }}
+                >
+                  {t('Ignore this directory')}
+                </button>
+              )}
+            </>
+          )}
           <div className="context-menu-separator" role="separator" />
           <button
             type="button"

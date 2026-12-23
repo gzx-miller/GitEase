@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.46.0] - 2026-12-23
+
+### Added
+
+- Commit history: right-click a commit to **Revert** it, or right-click a file inside an expanded commit to revert only that file's changes. Both actions ask for confirmation and explain what will happen; merge commits and the initial commit are handled explicitly.
+- Commit history: filter commits by a message keyword. Filtering runs against the full branch history with paging, not just the loaded page.
+- Current changes: header buttons for **Stage all** and **Discard all**. Discarding everything requires a confirmation, resets tracked files and removes untracked files.
+- Current changes: right-click an untracked file to **Ignore this file** or **Ignore this directory**, which appends the rule to `.gitignore`.
+
 ## [0.45.5] - 2026-12-23
 
 ### Changed

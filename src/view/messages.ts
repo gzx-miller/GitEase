@@ -288,6 +288,7 @@ export type FromWebviewMessage =
       branch: string;
       onlyMine: boolean;
       offset: number;
+      query?: string;
     }
   | { type: 'getCommitFiles'; requestId: number; hash: string }
   | { type: 'getCommitSummary'; requestId: number; hash: string }
@@ -312,9 +313,20 @@ export type FromWebviewMessage =
   | { type: 'generateCommitMessage'; requestId: number }
   | { type: 'copyText'; text: string }
   | { type: 'stagePaths'; paths: string[] }
+  | { type: 'stageAll' }
   | { type: 'unstagePaths'; paths: string[] }
   | { type: 'discardPaths'; paths: string[]; untracked: boolean }
+  | { type: 'discardAll' }
+  | { type: 'ignorePath'; path: string; directory: boolean }
   | { type: 'commitChanges'; message: string }
+  | { type: 'revertCommit'; hash: string }
+  | {
+      type: 'revertCommitFile';
+      hash: string;
+      path: string;
+      oldPath?: string;
+      status: string;
+    }
   | { type: 'undoLastCommit' }
   | { type: 'openScmView' }
   | { type: 'openSettings' }

@@ -16,6 +16,8 @@ import {
   ACTION_ICONS,
   PLUS_ICON,
   REFRESH_ICON,
+  STAGE_ALL_ICON,
+  TRASH_ICON,
   UNDO_COMMIT_ICON
 } from './actionIcons';
 import { post } from './bridge';
@@ -404,7 +406,7 @@ export function App() {
     if (!focusBranch) {
       return;
     }
-    const key = `${state.snapshot?.root}|${focusBranch}|${state.commits.onlyMine}|${state.refreshToken}`;
+    const key = `${state.snapshot?.root}|${focusBranch}|${state.commits.onlyMine}|${state.commits.query}|${state.refreshToken}`;
     if (lastCommitKey.current === key) {
       return;
     }
@@ -414,6 +416,7 @@ export function App() {
       type: 'commitsRequest',
       branch: focusBranch,
       onlyMine: state.commits.onlyMine,
+      query: state.commits.query,
       requestId
     });
     post({
@@ -421,9 +424,10 @@ export function App() {
       requestId,
       branch: focusBranch,
       onlyMine: state.commits.onlyMine,
+      query: state.commits.query,
       offset: 0
     });
-  }, [focusBranch, state.commits.onlyMine, state.refreshToken, state.snapshot?.root]);
+  }, [focusBranch, state.commits.onlyMine, state.commits.query, state.refreshToken, state.snapshot?.root]);
 
   useEffect(() => {
     if (!state.pendingExecute) {
@@ -767,6 +771,39 @@ export function App() {
     dispatch({ type: 'onlyMine', value: !state.commits.onlyMine });
   };
 
+  const handleCommitQuery = (query: string): void => {
+    if (query === state.commits.query) {
+      return;
+    }
+    dispatch({ type: 'commitQuery', query });
+  };
+
+  const handleRevertCommit = (sha: string): void => {
+    post({ type: 'revertCommit', hash: sha });
+  };
+
+  const handleRevertCommitFile = (sha: string, file: CommitFile): void => {
+    post({
+      type: 'revertCommitFile',
+      hash: sha,
+      path: file.path,
+      oldPath: file.oldPath,
+      status: file.status
+    });
+  };
+
+  const stageAllChanges = (): void => {
+    post({ type: 'stageAll' });
+  };
+
+  const discardAllChanges = (): void => {
+    post({ type: 'discardAll' });
+  };
+
+  const ignorePath = (relativePath: string, directory: boolean): void => {
+    post({ type: 'ignorePath', path: relativePath, directory });
+  };
+
   const handleCommitBranch = (branch: string): void => {
     lastCommitKey.current = '';
     dispatch({ type: 'commitBranch', branch });
@@ -788,6 +825,7 @@ export function App() {
       type: 'commitsRequest',
       branch: state.commits.branch,
       onlyMine: state.commits.onlyMine,
+      query: state.commits.query,
       requestId,
       append: true
     });
@@ -796,6 +834,7 @@ export function App() {
       requestId,
       branch: state.commits.branch,
       onlyMine: state.commits.onlyMine,
+      query: state.commits.query,
       offset: state.commits.items.length
     });
   };
@@ -1139,6 +1178,43 @@ export function App() {
                   type="button"
                   className="icon-button"
                   title={
+                    snapshot.changes.length > 0
+                      ? t('Stage all')
+                      : t('No changes')
+                  }
+                  aria-label={t('Stage all')}
+                  disabled={state.busy || snapshot.changes.length === 0}
+                  onClick={stageAllChanges}
+                >
+                  {STAGE_ALL_ICON}
+                </button>
+                <button
+                  type="button"
+                  className="icon-button"
+                  title={
+                    snapshot.operationState.kind !== 'none'
+                      ? t('Finish or abort the current operation first')
+                      : !snapshot.hasCommits
+                        ? t('This repository has no commits yet')
+                        : snapshot.changes.length === 0
+                          ? t('No changes')
+                          : t('Discard all changes')
+                  }
+                  aria-label={t('Discard all changes')}
+                  disabled={
+                    state.busy ||
+                    snapshot.changes.length === 0 ||
+                    snapshot.operationState.kind !== 'none' ||
+                    !snapshot.hasCommits
+                  }
+                  onClick={discardAllChanges}
+                >
+                  {TRASH_ICON}
+                </button>
+                <button
+                  type="button"
+                  className="icon-button"
+                  title={
                     snapshot.operationState.kind !== 'none'
                       ? t('Finish or abort the current operation first')
                       : t('Undo last commit')
@@ -1197,6 +1273,7 @@ export function App() {
               post({ type: 'discardPaths', paths, untracked })
             }
             onStash={openStashCreateFor}
+            onIgnore={ignorePath}
             onCommit={(message) => {
               post({ type: 'commitChanges', message });
               setCommitMessage('');
@@ -1315,6 +1392,7 @@ export function App() {
             branches={localBranches}
             onBranchChange={handleCommitBranch}
             onToggleMine={handleToggleMine}
+            onQueryChange={handleCommitQuery}
             onLoadMore={handleLoadMore}
             onToggleCommitFiles={toggleCommitFiles}
             onOpenCommitFile={openCommitFile}
@@ -1323,6 +1401,8 @@ export function App() {
             onSelectTag={selectTag}
             onCopy={(text) => post({ type: 'copyText', text })}
             onContextAction={handleCommitContextAction}
+            onRevertCommit={handleRevertCommit}
+            onRevertCommitFile={handleRevertCommitFile}
           />
           {state.selection.kind === 'tag' && (
             <InlineActions

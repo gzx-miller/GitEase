@@ -117,6 +117,7 @@ export interface CommitsState {
   hasMore: boolean;
   loading: boolean;
   onlyMine: boolean;
+  query: string;
   requestId: number;
   expanded: string[];
   files: Record<string, CommitFilesState>;
@@ -291,6 +292,7 @@ export const initialState: AppState = {
     hasMore: false,
     loading: false,
     onlyMine: false,
+    query: '',
     requestId: 0,
     expanded: [],
     files: {},
@@ -413,9 +415,11 @@ export type Action =
       type: 'commitsRequest';
       branch: string;
       onlyMine: boolean;
+      query: string;
       requestId: number;
       append?: boolean;
     }
+  | { type: 'commitQuery'; query: string }
   | { type: 'commits'; message: Extract<ToWebviewMessage, { type: 'commits' }> }
   | { type: 'commitsError' }
   | { type: 'toggleCommitFiles'; sha: string }
@@ -531,6 +535,7 @@ function applySnapshot(state: AppState, snapshot: RepoSnapshot): AppState {
           hasMore: false,
           loading: false,
           onlyMine: state.commits.onlyMine,
+          query: switched ? '' : state.commits.query,
           requestId: state.commits.requestId,
           expanded: [],
           files: {},
@@ -892,12 +897,18 @@ export function reducer(state: AppState, action: Action): AppState {
           ...state.commits,
           branch: action.branch,
           onlyMine: action.onlyMine,
+          query: action.query,
           loading: true,
           requestId: action.requestId,
           items: action.append ? state.commits.items : [],
           total: action.append ? state.commits.total : 0,
           hasMore: action.append ? state.commits.hasMore : false
         }
+      };
+    case 'commitQuery':
+      return {
+        ...state,
+        commits: { ...state.commits, query: action.query }
       };
     case 'commits': {
       const message = action.message;
