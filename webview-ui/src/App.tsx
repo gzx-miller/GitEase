@@ -16,7 +16,6 @@ import {
   ACTION_ICONS,
   PLUS_ICON,
   REFRESH_ICON,
-  SYNC_ICON,
   UNDO_COMMIT_ICON
 } from './actionIcons';
 import { post } from './bridge';
@@ -373,9 +372,6 @@ export function App() {
   }, [state.snapshot]);
 
   const head = currentHead(state.snapshot);
-  const syncAhead = head?.ahead ?? 0;
-  const syncBehind = head?.behind ?? 0;
-  const canSync = Boolean(head?.upstream) && syncAhead + syncBehind > 0;
   const branchSelection = useMemo(
     () => resolveSelection(state.snapshot, state.picks, state.direction),
     [state.snapshot, state.picks, state.direction]
@@ -1045,47 +1041,13 @@ export function App() {
           resizable={false}
           onHeightChange={handleSectionHeight}
           height={sectionHeights.branches}
-          actionAlign="start"
-          action={
-            canSync ? (
-              <button
-                type="button"
-                className="sync-button"
-                title={
-                  state.operationState.kind !== 'none'
-                    ? t('Finish or abort the current operation first')
-                    : t(
-                        '↓{0} ↑{1} · pull then push',
-                        syncBehind,
-                        syncAhead
-                      )
-                }
-                aria-label={t(
-                  '↓{0} ↑{1} · pull then push',
-                  syncBehind,
-                  syncAhead
-                )}
-                disabled={state.busy || state.operationState.kind !== 'none'}
-                onClick={handleSync}
-              >
-                <span className="sync-icon" aria-hidden="true">
-                  {SYNC_ICON}
-                </span>
-                {syncBehind > 0 && (
-                  <span className="sync-behind">↓{syncBehind}</span>
-                )}
-                {syncAhead > 0 && (
-                  <span className="sync-ahead">↑{syncAhead}</span>
-                )}
-              </button>
-            ) : undefined
-          }
         >
           <Header
             app={state}
             t={t}
             onRefresh={() => post({ type: 'refresh' })}
             onOpenSettings={() => post({ type: 'openSettings' })}
+            onSync={handleSync}
           />
 
           <div className="pickers-row">

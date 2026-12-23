@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.45.4] - 2026-12-23
+
+### Changed
+
+- Moved the branch sync button from the Branches section header into the app header actions, between refresh and settings.
+
 ## [0.45.3] - 2026-12-22
 
 ### Changed
