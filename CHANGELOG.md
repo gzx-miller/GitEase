@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.45.5] - 2026-12-23
+
+### Changed
+
+- The merge request review dialog now labels its two options with the full sentences "Delete source branch when merge request is accepted." and "Squash commits when merge request is accepted.", localised in English and Simplified Chinese.
+
+### Fixed
+
+- After a successful local branch checkout, the previously selected branch is no longer left highlighted; the selection is cleared once the checkout finishes.
+
 ## [0.45.4] - 2026-12-23
 
 ### Changed

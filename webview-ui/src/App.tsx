@@ -129,6 +129,7 @@ export function App() {
   const mrMergeRequestId = useRef(0);
   const memberRequestId = useRef(0);
   const previewRequestId = useRef(0);
+  const checkoutPendingRef = useRef(false);
   const lastCommitKey = useRef('');
   const lastSelectionKey = useRef('');
   const [commitMessage, setCommitMessage] = useState('');
@@ -184,6 +185,7 @@ export function App() {
           dispatch({ type: 'prepareProgress' });
           break;
         case 'prepareFailed':
+          checkoutPendingRef.current = false;
           dispatch({ type: 'prepareFailed', message: message.message });
           break;
         case 'preparedAction':
@@ -200,6 +202,12 @@ export function App() {
           dispatch({ type: 'runCommandFinished', message });
           break;
         case 'runFinished':
+          if (checkoutPendingRef.current) {
+            checkoutPendingRef.current = false;
+            if (message.status === 'success') {
+              dispatch({ type: 'select', selection: BASELINE_SELECTION });
+            }
+          }
           dispatch({ type: 'runFinished', message });
           break;
         case 'commits':
@@ -494,6 +502,7 @@ export function App() {
 
   const handleCheckoutLocal = (fullName: string): void => {
     const selection: Selection = { kind: 'branches', refs: [fullName] };
+    checkoutPendingRef.current = true;
     dispatch({ type: 'select', selection });
     requestStates(selection);
     const requestId = ++nextId.current;
@@ -802,6 +811,7 @@ export function App() {
   };
 
   const handleCancelPrepared = (planId: string): void => {
+    checkoutPendingRef.current = false;
     post({ type: 'cancelPreparedAction', planId });
   };
 

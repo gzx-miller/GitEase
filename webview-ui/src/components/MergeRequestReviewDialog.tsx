@@ -88,7 +88,9 @@ export function MergeRequestReviewDialog({
               disabled={busy}
               onChange={(event) => setDeleteSourceBranch(event.target.checked)}
             />
-            <span>{t('Delete source branch')}</span>
+            <span>
+              {t('Delete source branch when merge request is accepted.')}
+            </span>
           </label>
           <label className="check-line">
             <input
@@ -97,7 +99,7 @@ export function MergeRequestReviewDialog({
               disabled={busy}
               onChange={(event) => setSquash(event.target.checked)}
             />
-            <span>{t('Squash commits')}</span>
+            <span>{t('Squash commits when merge request is accepted.')}</span>
           </label>
         </div>
 
