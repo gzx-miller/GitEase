@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.47.1] - 2026-12-23
+
+### Changed
+
+- The checkout progress bar now sits directly under the Branches header at full width instead of inside the branch picker.
+- Removed the hover detail card from rows in Current changes, and enlarged the file, chevron and group-action icons for readability.
+
 ## [0.47.0] - 2026-12-23
 
 ### Added

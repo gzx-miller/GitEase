@@ -153,7 +153,6 @@ export function BranchPicker({
   const checkingSelection = Boolean(
     checkoutActive && selectedBranch && checkoutBranch === selectedBranch.fullName
   );
-  const localChecking = role === 'local' && Boolean(checkoutActive);
 
   const choose = (fullName: string | null): void => {
     const branch = fullName
@@ -170,13 +169,6 @@ export function BranchPicker({
   return (
     <div ref={rootRef} className={`picker ${expanded ? 'is-open' : ''}`}>
       <div className="picker-head">
-        {localChecking && (
-          <span
-            className="picker-progress"
-            role="progressbar"
-            aria-label={t('Checking out…')}
-          />
-        )}
         <button
           type="button"
           className="picker-main"

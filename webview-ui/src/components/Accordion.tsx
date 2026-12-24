@@ -18,6 +18,8 @@ interface Props {
   badge?: number;
   action?: ReactNode;
   actionAlign?: 'start' | 'end';
+  progress?: boolean;
+  progressLabel?: string;
   height?: SectionHeight;
   onHeightChange?: (id: string, height: SectionHeight) => void;
   onFocusEnter?: () => void;
@@ -92,6 +94,8 @@ export function Accordion({
   badge,
   action,
   actionAlign = 'end',
+  progress,
+  progressLabel,
   height,
   onHeightChange,
   onFocusEnter,
@@ -241,6 +245,15 @@ export function Accordion({
         </button>
         {action && <div className="accordion-action">{action}</div>}
       </div>
+      {progress && (
+        <div
+          className="accordion-progress"
+          role="progressbar"
+          aria-label={progressLabel}
+        >
+          <span />
+        </div>
+      )}
       {open && <div className="accordion-body">{children}</div>}
     </section>
   );

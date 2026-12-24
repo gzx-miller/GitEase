@@ -1106,6 +1106,10 @@ export function App() {
           label={t('Branches')}
           open={state.sections.branches}
           onToggle={() => toggleSection('branches')}
+          progress={
+            checkoutBranch !== null && (state.preparing || state.busy)
+          }
+          progressLabel={t('Checking out…')}
           resizable={false}
           onHeightChange={handleSectionHeight}
           height={sectionHeights.branches}

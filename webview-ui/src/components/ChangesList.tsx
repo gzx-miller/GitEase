@@ -10,10 +10,8 @@ import {
 } from '../actionIcons';
 import type { GitChange, RepoSnapshot } from '../../../src/git/types';
 import type { T } from '../i18n';
-import { useHoverDetail } from '../hooks/useHoverDetail';
 import { useMenuKeyboard } from '../hooks/useMenuKeyboard';
 import { useDismissOnBlur } from '../hooks/useDismissOnBlur';
-import { HoverCard } from './HoverCard';
 
 interface Props {
   snapshot: RepoSnapshot;
@@ -130,7 +128,6 @@ export function ChangesList({
   const listRef = useRef<HTMLDivElement>(null);
   const menuRef = useMenuKeyboard(Boolean(menu), () => setMenu(null));
   useDismissOnBlur(Boolean(menu), () => setMenu(null));
-  const hover = useHoverDetail<{ change: GitChange; group: ChangeGroup }>();
   const historyIndex = useRef(-1);
   const historyDraft = useRef('');
   const changes = snapshot.changes ?? [];
@@ -504,14 +501,6 @@ export function ChangesList({
                 <button
                   type="button"
                   className="change-main"
-                  onMouseEnter={(event) =>
-                    hover.show(
-                      `${group.key}:${change.relativePath}`,
-                      { change, group },
-                      event.currentTarget
-                    )
-                  }
-                  onMouseLeave={hover.hide}
                   onClick={(event) =>
                     handleRowClick(event, group, change, index)
                   }
@@ -560,42 +549,6 @@ export function ChangesList({
                     {UNDO_ICON}
                   </button>
                 </div>
-                {hover.active?.key === `${group.key}:${change.relativePath}` && (
-                  <HoverCard
-                    rect={hover.active.rect}
-                    onMouseEnter={hover.stay}
-                    onMouseLeave={hover.hide}
-                  >
-                    <div className="hover-card-title">
-                      <span className={`change-badge ${toneOf(status)}`}>
-                        {status}
-                      </span>
-                      <span>{group.label}</span>
-                      {change.untracked && (
-                        <span className="pill">{t('Untracked')}</span>
-                      )}
-                      {isConflicted(change) && (
-                        <span className="pill">{t('Conflict')}</span>
-                      )}
-                    </div>
-                    <div className="hover-card-path">{change.relativePath}</div>
-                    {change.oldPath && (
-                      <div className="hover-card-subject">
-                        {t('Renamed from {0}', change.oldPath)}
-                      </div>
-                    )}
-                    <div className="hover-card-facts">
-                      <span>{change.staged ? t('Staged') : t('Unstaged')}</span>
-                      <span>
-                        {t('Index status')}: {change.indexStatus.trim() || '—'}
-                      </span>
-                      <span>
-                        {t('Work tree status')}:{' '}
-                        {change.workTreeStatus.trim() || '—'}
-                      </span>
-                    </div>
-                  </HoverCard>
-                )}
               </div>
             );
           })}
