@@ -192,6 +192,10 @@ export function App() {
           setCheckoutBranch(null);
           dispatch({ type: 'prepareFailed', message: message.message });
           break;
+        case 'checkoutRemoteFailed':
+          checkoutPendingRef.current = false;
+          setCheckoutBranch(null);
+          break;
         case 'preparedAction':
           dispatch({
             type: 'prepared',
@@ -540,15 +544,9 @@ export function App() {
       handleCheckoutLocal(existing.fullName);
       return;
     }
-    dispatch({
-      type: 'dialog',
-      dialog: {
-        kind: 'create',
-        actionType: 'createBranch',
-        options: { name: localName, target: branch.name },
-        selection: { kind: 'branches', refs: [fullName] }
-      }
-    });
+    checkoutPendingRef.current = true;
+    setCheckoutBranch(fullName);
+    post({ type: 'checkoutRemoteBranch', branch: fullName });
   };
 
   const handleSync = (): void => {

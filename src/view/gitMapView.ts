@@ -306,6 +306,9 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
         case 'refresh':
           await this.refreshNow();
           return;
+        case 'checkoutRemoteBranch':
+          await this.handleCheckoutRemoteBranch(message.branch);
+          return;
         case 'selectRepo':
           await this.activateRepo(message.root, false);
           return;
@@ -1523,6 +1526,30 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
       this.notify('error', this.translate('Failed: {0}', result.error ?? ''));
     }
     return result.success;
+  }
+
+  private async handleCheckoutRemoteBranch(fullName: string): Promise<void> {
+    const snapshot = this.snapshot;
+    if (!this.service || !snapshot) {
+      return;
+    }
+    const branch = snapshot.branches.find(
+      (item) => item.kind === 'remote' && item.fullName === fullName
+    );
+    if (!branch) {
+      this.notify('warn', this.translate('This action is not available.'));
+      this.post({ type: 'checkoutRemoteFailed' });
+      return;
+    }
+    const localName =
+      branch.remoteBranch ?? branch.name.replace(/^[^/]+\//, '');
+    const existing = snapshot.branches.find(
+      (item) => item.kind === 'local' && item.name === localName
+    );
+    const argv = existing
+      ? [['switch', existing.name]]
+      : [['switch', '-c', localName, '--track', branch.name]];
+    await this.runQuickGit(this.translate('Checkout'), argv);
   }
 
   private async handleStagePaths(paths: string[]): Promise<void> {

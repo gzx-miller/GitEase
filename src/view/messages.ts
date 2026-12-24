@@ -100,6 +100,10 @@ export interface RunFinishedMessage {
   conflict?: boolean;
 }
 
+export interface CheckoutRemoteFailedMessage {
+  type: 'checkoutRemoteFailed';
+}
+
 export interface CommitsMessage {
   type: 'commits';
   requestId: number;
@@ -243,6 +247,7 @@ export type ToWebviewMessage =
   | RunStartedMessage
   | RunCommandFinishedMessage
   | RunFinishedMessage
+  | CheckoutRemoteFailedMessage
   | CommitsMessage
   | CommitFilesMessage
   | CommitSummaryMessage
@@ -263,6 +268,7 @@ export type ToWebviewMessage =
 export type FromWebviewMessage =
   | { type: 'ready' }
   | { type: 'refresh' }
+  | { type: 'checkoutRemoteBranch'; branch: string }
   | { type: 'selectRepo'; root: string }
   | { type: 'selectionChanged'; requestId: number; selection: Selection }
   | {

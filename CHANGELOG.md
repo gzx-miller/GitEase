@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.47.2] - 2026-12-23
+
+### Changed
+
+- Checking out a remote branch now creates the local tracking branch and switches to it directly instead of opening the Create branch dialog. When a same-named local branch already exists, that branch is checked out as before.
+
 ## [0.47.1] - 2026-12-23
 
 ### Changed
