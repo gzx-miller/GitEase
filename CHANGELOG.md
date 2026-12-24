@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.47.5] - 2026-12-23
+
+### Changed
+
+- Radio and checkbox controls now use a dedicated high-contrast border (theme-aware, 1.5px), a filled background and legible disabled states; option labels use the normal foreground colour. Target mode pills share the same stronger border.
+
 ## [0.47.4] - 2026-12-23
 
 ### Changed
