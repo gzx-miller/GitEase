@@ -329,18 +329,19 @@ export function App() {
               level: 'info',
               message: tRef.current('Merge request created'),
               url: message.url,
-              linkLabel: tRef.current('View merge request')
+              linkLabel: tRef.current('Open')
             });
             requestMergeRequests(true);
           } else if (message.url) {
             dispatch({
               type: 'notify',
               level: 'warn',
+              title: tRef.current('Failed to create the merge request.'),
               message:
                 message.error ??
                 tRef.current('Finish creating the merge request in your browser.'),
               url: message.url,
-              linkLabel: tRef.current('Open merge request page')
+              linkLabel: tRef.current('Open')
             });
           } else {
             dispatch({
@@ -1547,6 +1548,7 @@ export function App() {
 
       <Toast
         notification={state.notification}
+        t={t}
         onDismiss={(id) => dispatch({ type: 'clearNotification', id })}
         onViewLog={state.runs.length > 0 ? handleViewLog : undefined}
         viewLogLabel={t('View log')}

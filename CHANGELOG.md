@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.48.1] - 2026-12-23
+
+### Changed
+
+- Failure banner and notification toast now use a vertical layout: a title clamped to two lines with a full-title tooltip, a vertically scrollable description area, and compact action buttons below the text. Long errors no longer squeeze the message into a narrow column, and merge request actions use the short "Open" label.
+
 ## [0.48.0] - 2026-12-23
 
 ### Changed

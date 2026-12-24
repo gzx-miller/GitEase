@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
 import { CLOSE_ICON } from '../actionIcons';
 import type { NotificationState } from '../state';
+import type { T } from '../i18n';
 
 interface Props {
   notification: NotificationState | null;
+  t: T;
   onDismiss: (id: number) => void;
   onViewLog?: () => void;
   viewLogLabel?: string;
@@ -12,6 +14,7 @@ interface Props {
 
 export function Toast({
   notification,
+  t,
   onDismiss,
   onViewLog,
   viewLogLabel,
@@ -30,31 +33,53 @@ export function Toast({
     return null;
   }
 
+  const title =
+    notification.title ??
+    (notification.level === 'error'
+      ? t('Operation failed')
+      : notification.level === 'warn'
+        ? t('Warning')
+        : t('Done'));
+
   return (
     <div className={`toast ${notification.level}`} role="status">
-      <span className="toast-message">{notification.message}</span>
-      {notification.url && onOpenLink && (
+      <div className="toast-head">
+        <span className="toast-title" title={title}>
+          {title}
+        </span>
         <button
           type="button"
-          className="ghost-button"
-          onClick={() => onOpenLink(notification.url!)}
+          className="icon-button"
+          aria-label={t('Dismiss')}
+          title={t('Dismiss')}
+          onClick={() => onDismiss(notification.id)}
         >
-          {notification.linkLabel ?? 'Open'}
+          {CLOSE_ICON}
         </button>
+      </div>
+      <div className="toast-message">{notification.message}</div>
+      {(notification.url || onViewLog) && (
+        <div className="toast-actions">
+          {notification.url && onOpenLink && (
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => onOpenLink(notification.url!)}
+            >
+              {notification.linkLabel ?? t('Open')}
+            </button>
+          )}
+          {onViewLog && (
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={onViewLog}
+            >
+              {viewLogLabel ?? t('View log')}
+            </button>
+          )}
+        </div>
       )}
-      {onViewLog && (
-        <button type="button" className="ghost-button" onClick={onViewLog}>
-          {viewLogLabel ?? 'View log'}
-        </button>
-      )}
-      <button
-        type="button"
-        className="icon-button"
-        aria-label="Close"
-        onClick={() => onDismiss(notification.id)}
-      >
-        {CLOSE_ICON}
-      </button>
     </div>
   );
 }

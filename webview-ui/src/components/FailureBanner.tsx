@@ -16,8 +16,9 @@ export function FailureBanner({ failure, t, onViewLog, onDismiss }: Props) {
         <span className="failure-icon" aria-hidden="true">
           {FLAG_ICON}
         </span>
-        <span className="failure-title">{t('Operation failed')}</span>
-        <span className="failure-run">{failure.title}</span>
+        <span className="failure-title" title={failure.title}>
+          {failure.title}
+        </span>
         <button
           type="button"
           className="icon-button"
@@ -28,19 +29,21 @@ export function FailureBanner({ failure, t, onViewLog, onDismiss }: Props) {
           {CLOSE_ICON}
         </button>
       </div>
-      {failure.error && <div className="failure-message">{failure.error}</div>}
-      {failure.command && (
-        <div className="failure-command">
-          <span className="failure-command-label">{t('Failed command')}</span>
-          <code>{failure.command}</code>
-        </div>
-      )}
-      {failure.detail && (
-        <details className="failure-detail">
-          <summary>{t('Show details')}</summary>
-          <pre>{failure.detail}</pre>
-        </details>
-      )}
+      <div className="failure-body">
+        {failure.error && <div className="failure-message">{failure.error}</div>}
+        {failure.command && (
+          <div className="failure-command">
+            <span className="failure-command-label">{t('Failed command')}</span>
+            <code>{failure.command}</code>
+          </div>
+        )}
+        {failure.detail && (
+          <details className="failure-detail">
+            <summary>{t('Show details')}</summary>
+            <pre>{failure.detail}</pre>
+          </details>
+        )}
+      </div>
       <div className="failure-actions">
         <button type="button" className="secondary-button" onClick={onViewLog}>
           {t('View log')}

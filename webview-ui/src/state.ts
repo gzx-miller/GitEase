@@ -133,6 +133,7 @@ export interface StashesState {
 export interface NotificationState {
   id: number;
   level: 'info' | 'warn' | 'error';
+  title?: string;
   message: string;
   url?: string;
   linkLabel?: string;
@@ -447,7 +448,14 @@ export type Action =
     }
   | { type: 'onlyMine'; value: boolean }
   | { type: 'notification'; message: Extract<ToWebviewMessage, { type: 'notification' }> }
-  | { type: 'notify'; level: 'info' | 'warn' | 'error'; message: string; url?: string; linkLabel?: string }
+  | {
+      type: 'notify';
+      level: 'info' | 'warn' | 'error';
+      title?: string;
+      message: string;
+      url?: string;
+      linkLabel?: string;
+    }
   | { type: 'mergeRequestsRequest'; requestId: number; limit: number }
   | { type: 'mergeRequests'; message: Extract<ToWebviewMessage, { type: 'mergeRequests' }> }
   | { type: 'mergeRequestFilter'; filter: MergeRequestFilter }
@@ -1154,6 +1162,7 @@ export function reducer(state: AppState, action: Action): AppState {
         notification: {
           id: Date.now() + Math.random(),
           level: action.level,
+          title: action.title,
           message: action.message,
           url: action.url,
           linkLabel: action.linkLabel
