@@ -220,20 +220,10 @@ export function MergeRequestsPanel({
           const diff = state.diffs[item.id];
           const approving = state.approving === item.id;
           const merging = state.merging === item.id;
-          const mainContent = (
-            <span className="mr-item-text">
-              <span className="mr-title">
-                <span className="mr-id">#{item.id}</span>
-                {item.title}
-              </span>
-              <span className="mr-meta">
-                <span className={`mr-state ${label}`}>
-                  {t(label.charAt(0).toUpperCase() + label.slice(1))}
-                </span>
-                <span className="mr-branches">
-                  {item.source} → {item.target}
-                </span>
-              </span>
+          const titleContent = (
+            <span className="mr-title">
+              <span className="mr-id">#{item.id}</span>
+              {item.title}
             </span>
           );
           return (
@@ -241,7 +231,9 @@ export function MergeRequestsPanel({
               key={`${item.id}-${item.url}`}
               className={`mr-item ${expanded ? 'is-open' : ''}`}
             >
-              <div className="mr-item-head">
+              <div
+                className={`mr-item-head ${expandable ? 'is-expandable' : ''}`}
+              >
                 {expandable ? (
                   <button
                     type="button"
@@ -264,7 +256,7 @@ export function MergeRequestsPanel({
                     >
                       {CHEVRON_RIGHT_ICON}
                     </span>
-                    {mainContent}
+                    {titleContent}
                   </button>
                 ) : (
                   <button
@@ -272,30 +264,38 @@ export function MergeRequestsPanel({
                     className="mr-item-main is-link"
                     onClick={() => onOpenExternal(item.url)}
                   >
-                    {mainContent}
+                    {titleContent}
                   </button>
                 )}
-                <span className="mr-item-actions">
-                  {label === 'open' && (
+                <div className="mr-meta mr-item-meta-row">
+                  <span className={`mr-state ${label}`}>
+                    {t(label.charAt(0).toUpperCase() + label.slice(1))}
+                  </span>
+                  <span className="mr-branches">
+                    {item.source} → {item.target}
+                  </span>
+                  <span className="mr-item-actions">
+                    {label === 'open' && (
+                      <button
+                        type="button"
+                        className="ghost-button mr-action"
+                        disabled={approving || merging}
+                        onClick={() => onReview(item)}
+                      >
+                        {t('Review')}
+                      </button>
+                    )}
                     <button
                       type="button"
-                      className="ghost-button mr-action"
-                      disabled={approving || merging}
-                      onClick={() => onReview(item)}
+                      className="icon-button mr-open"
+                      title={t('Open merge request page')}
+                      aria-label={t('Open merge request page')}
+                      onClick={() => onOpenExternal(item.url)}
                     >
-                      {t('Review')}
+                      {EXTERNAL_LINK_ICON}
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    className="icon-button mr-open"
-                    title={t('Open merge request page')}
-                    aria-label={t('Open merge request page')}
-                    onClick={() => onOpenExternal(item.url)}
-                  >
-                    {EXTERNAL_LINK_ICON}
-                  </button>
-                </span>
+                  </span>
+                </div>
               </div>
               {expanded && (
                 <div className="mr-diff">

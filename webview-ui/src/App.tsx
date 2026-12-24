@@ -919,12 +919,19 @@ export function App() {
 
   const handleReflogAction = (
     entry: ReflogEntry,
-    action: 'createBranch' | 'reset'
+    action: 'createBranch' | 'reset' | 'cherryPick'
   ): void => {
     const head = state.snapshot?.branches.find(
       (branch) => branch.kind === 'local' && branch.head
     );
     if (!head) {
+      return;
+    }
+    if (action === 'cherryPick') {
+      const selection: Selection = { kind: 'commits', shas: [entry.sha] };
+      dispatch({ type: 'select', selection });
+      requestStates(selection);
+      requestPrepare('cherryPick', {}, selection);
       return;
     }
     const selection: Selection = {
@@ -1369,7 +1376,7 @@ export function App() {
 
         <Accordion
           id="merge-requests"
-          label={t('Merge request list')}
+          label={t('Merge request records')}
           badge={
             state.mergeRequests.requestId > 0 && !state.mergeRequests.loading
               ? state.mergeRequests.items.length
@@ -1487,6 +1494,7 @@ export function App() {
             t={t}
             canAct={Boolean(head)}
             onAction={handleReflogAction}
+            onCopy={(text) => post({ type: 'copyText', text })}
           />
         </Accordion>
 

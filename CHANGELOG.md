@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.49.0] - 2026-12-23
+
+### Added
+
+- Reflog entries now have a right-click menu with Create branch, Reset to here…, Cherry-pick, Copy hash and Copy selector.
+
+### Changed
+
+- Renamed the "Merge request list" section to "Merge request records". Each row now shows the title on the first line and the state, source → target and Review/Open actions on the second line, with the branch text truncating before the actions.
+
 ## [0.48.1] - 2026-12-23
 
 ### Changed
