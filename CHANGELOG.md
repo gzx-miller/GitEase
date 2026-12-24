@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.47.0] - 2026-12-23
+
+### Added
+
+- Checking out a local branch now shows an indeterminate progress bar and an inline spinner in the branch picker until the operation finishes.
+
+### Changed
+
+- The Current changes list now follows VS Code Source Control styling: a file icon per row, colour-coded status letters on the right, dimmed directories, hover-only row actions, and stage-all / unstage-all actions on group headers.
+
 ## [0.46.1] - 2026-12-23
 
 ### Changed

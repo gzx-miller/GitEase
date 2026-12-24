@@ -442,6 +442,56 @@ body.is-resizing * {
   gap: 6px;
   padding: 0 4px 0 8px;
   min-height: 32px;
+  position: relative;
+}
+
+.picker-progress {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--accent-soft);
+}
+
+.picker-progress::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 35%;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: gitease-progress 1.1s ease-in-out infinite;
+}
+
+@keyframes gitease-progress {
+  from {
+    left: -35%;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+.mini-spinner {
+  width: 11px;
+  height: 11px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 4px;
+  vertical-align: -1px;
+  animation: gitease-spin 0.7s linear infinite;
+}
+
+@keyframes gitease-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .picker-main {
@@ -1086,9 +1136,22 @@ body.is-resizing * {
 .change-group-head {
   display: flex;
   align-items: center;
+  gap: 2px;
+  padding: 0 2px;
+  border-radius: 4px;
+}
+
+.change-group-head:hover {
+  background: var(--card-hover);
+}
+
+.change-group-toggle {
+  display: flex;
+  align-items: center;
   gap: 5px;
-  width: 100%;
-  padding: 2px 4px;
+  flex: 1;
+  min-width: 0;
+  padding: 2px;
   border: 0;
   border-radius: 4px;
   background: transparent;
@@ -1101,8 +1164,29 @@ body.is-resizing * {
   cursor: pointer;
 }
 
-.change-group-head:hover {
-  background: var(--card-hover);
+.change-group-toggle .count-chip {
+  margin-left: auto;
+}
+
+.change-group-actions {
+  display: flex;
+  align-items: center;
+  visibility: hidden;
+}
+
+.change-group-head:hover .change-group-actions,
+.change-group-head:focus-within .change-group-actions {
+  visibility: visible;
+}
+
+.change-group-action {
+  width: 20px;
+  height: 20px;
+}
+
+.change-group-action svg {
+  width: 14px;
+  height: 14px;
 }
 
 .change-group-chevron {
@@ -1151,10 +1235,49 @@ body.is-resizing * {
   border: none;
   background: transparent;
   color: inherit;
-  padding: 3px 5px;
+  padding: 2px 6px;
   min-width: 0;
+  min-height: 22px;
   flex: 1;
   text-align: left;
+}
+
+.change-file-icon {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+
+.change-file-icon svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.change-status {
+  margin-left: auto;
+  flex: 0 0 auto;
+  min-width: 14px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.change-status.added,
+.change-status.untracked,
+.change-status.renamed {
+  color: #73c991;
+}
+
+.change-status.modified {
+  color: var(--warning);
+}
+
+.change-status.deleted,
+.change-status.conflict {
+  color: var(--danger);
 }
 
 .change-actions {
@@ -1256,8 +1379,9 @@ body.is-resizing * {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 45%;
-  margin-left: auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 55%;
 }
 
 /* ---------- Stashes ---------- */

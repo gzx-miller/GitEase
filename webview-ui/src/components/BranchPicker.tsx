@@ -24,6 +24,8 @@ interface Props {
   headName?: string;
   upstreamName?: string;
   busy?: boolean;
+  checkoutBranch?: string | null;
+  checkoutActive?: boolean;
   pinnedBranches: string[];
   watchBranches: string[];
   t: T;
@@ -44,6 +46,8 @@ export function BranchPicker({
   headName,
   upstreamName,
   busy,
+  checkoutBranch,
+  checkoutActive,
   pinnedBranches,
   watchBranches,
   t,
@@ -145,6 +149,11 @@ export function BranchPicker({
   const canCheckout = Boolean(
     role === 'local' && selectedBranch && !selectedBranch.head && onCheckout
   );
+  const checkoutPending = Boolean(checkoutBranch);
+  const checkingSelection = Boolean(
+    checkoutActive && selectedBranch && checkoutBranch === selectedBranch.fullName
+  );
+  const localChecking = role === 'local' && Boolean(checkoutActive);
 
   const choose = (fullName: string | null): void => {
     const branch = fullName
@@ -161,6 +170,13 @@ export function BranchPicker({
   return (
     <div ref={rootRef} className={`picker ${expanded ? 'is-open' : ''}`}>
       <div className="picker-head">
+        {localChecking && (
+          <span
+            className="picker-progress"
+            role="progressbar"
+            aria-label={t('Checking out…')}
+          />
+        )}
         <button
           type="button"
           className="picker-main"
@@ -197,10 +213,13 @@ export function BranchPicker({
           <button
             type="button"
             className="ghost-button picker-checkout"
-            disabled={busy}
+            disabled={busy || checkoutPending}
             onClick={() => onCheckout?.(selectedBranch.fullName)}
           >
-            {t('Checkout')}
+            {checkingSelection && (
+              <span className="mini-spinner" aria-hidden="true" />
+            )}
+            {checkingSelection ? t('Checking out…') : t('Checkout')}
           </button>
         )}
         {explicitBranch && (
@@ -266,6 +285,9 @@ export function BranchPicker({
                 const canCheckoutBranch =
                   Boolean(onCheckout) &&
                   (role === 'local' ? !isHead : !isRemoteHead);
+                const checkingRow = Boolean(
+                  checkoutActive && checkoutBranch === branch.fullName
+                );
                 return (
                   <div
                     key={branch.fullName}
@@ -317,8 +339,8 @@ export function BranchPicker({
                       <button
                         type="button"
                         className="picker-row-checkout"
-                        disabled={busy}
-                        title={t('Checkout')}
+                        disabled={busy || checkoutPending}
+                        title={checkingRow ? t('Checking out…') : t('Checkout')}
                         onClick={(event) => {
                           event.stopPropagation();
                           onCheckout?.(branch.fullName);
@@ -326,7 +348,10 @@ export function BranchPicker({
                           setQuery('');
                         }}
                       >
-                        {t('Checkout')}
+                        {checkingRow && (
+                          <span className="mini-spinner" aria-hidden="true" />
+                        )}
+                        {checkingRow ? t('Checking out…') : t('Checkout')}
                       </button>
                     )}
                   </div>

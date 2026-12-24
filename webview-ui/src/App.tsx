@@ -136,6 +136,7 @@ export function App() {
   const lastSelectionKey = useRef('');
   const [commitMessage, setCommitMessage] = useState('');
   const [generatingCommitMessage, setGeneratingCommitMessage] = useState(false);
+  const [checkoutBranch, setCheckoutBranch] = useState<string | null>(null);
   const commitMessageRequestId = useRef(0);
   const [sectionHeights, setSectionHeights] = useState<
     Record<string, SectionHeight>
@@ -188,6 +189,7 @@ export function App() {
           break;
         case 'prepareFailed':
           checkoutPendingRef.current = false;
+          setCheckoutBranch(null);
           dispatch({ type: 'prepareFailed', message: message.message });
           break;
         case 'preparedAction':
@@ -206,6 +208,7 @@ export function App() {
         case 'runFinished':
           if (checkoutPendingRef.current) {
             checkoutPendingRef.current = false;
+            setCheckoutBranch(null);
             if (message.status === 'success') {
               dispatch({ type: 'select', selection: BASELINE_SELECTION });
             }
@@ -507,6 +510,7 @@ export function App() {
   const handleCheckoutLocal = (fullName: string): void => {
     const selection: Selection = { kind: 'branches', refs: [fullName] };
     checkoutPendingRef.current = true;
+    setCheckoutBranch(fullName);
     dispatch({ type: 'select', selection });
     requestStates(selection);
     const requestId = ++nextId.current;
@@ -596,6 +600,12 @@ export function App() {
     actionState: ActionState,
     selection: Selection
   ): void => {
+    if (actionState.type === 'checkout' && actionState.enabled) {
+      if (selection.kind === 'branches' && selection.refs.length > 0) {
+        checkoutPendingRef.current = true;
+        setCheckoutBranch(selection.refs[0]);
+      }
+    }
     if (actionState.dialog) {
       dispatch({
         type: 'dialog',
@@ -851,7 +861,16 @@ export function App() {
 
   const handleCancelPrepared = (planId: string): void => {
     checkoutPendingRef.current = false;
+    setCheckoutBranch(null);
     post({ type: 'cancelPreparedAction', planId });
+  };
+
+  const handleCloseDialog = (): void => {
+    if (checkoutPendingRef.current) {
+      checkoutPendingRef.current = false;
+      setCheckoutBranch(null);
+    }
+    dispatch({ type: 'closeDialog' });
   };
 
   const handleDontShowAgain = (): void => {
@@ -1126,6 +1145,10 @@ export function App() {
                 selected={state.picks.local}
                 headName={head?.fullName}
                 busy={state.busy}
+                checkoutBranch={checkoutBranch}
+                checkoutActive={
+                  checkoutBranch !== null && (state.preparing || state.busy)
+                }
                 pinnedBranches={state.pinnedBranches}
                 watchBranches={state.config.watchBranches}
                 t={t}
@@ -1493,7 +1516,7 @@ export function App() {
             dialog={state.dialog}
             app={state}
             t={t}
-            onClose={() => dispatch({ type: 'closeDialog' })}
+            onClose={handleCloseDialog}
             onSubmitOptions={handleDialogOptions}
             onConfirm={handleConfirm}
             onCancelPrepared={handleCancelPrepared}

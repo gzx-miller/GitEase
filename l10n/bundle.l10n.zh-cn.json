@@ -52,6 +52,8 @@
   "Copy path": "复制路径",
   "Copy relative path": "复制相对路径",
   "Checkout": "签出",
+  "Checking out…": "正在签出…",
+  "Unstage all": "全部取消暂存",
   "Reverse direction": "反转方向",
   "Commits": "提交记录",
   "Upstream": "上游",

@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent } from 'react';
 import {
   CHEVRON_RIGHT_ICON,
+  FILE_ICON,
   MINUS_ICON,
-  OPEN_FILE_ICON,
   PLUS_ICON,
   SPARKLE_ICON,
   UNDO_ICON
@@ -429,27 +429,61 @@ export function ChangesList({
         const isCollapsed = Boolean(collapsed[group.key]);
         return (
           <div className="change-group" key={group.key}>
-            <button
-              type="button"
+            <div
               className={`change-group-head ${isCollapsed ? 'is-collapsed' : ''}`}
-              aria-expanded={!isCollapsed}
-              onClick={() => toggleGroup(group.key)}
-              onKeyDown={(event) => {
-                if (event.key === 'ArrowLeft' && !isCollapsed) {
-                  event.preventDefault();
-                  toggleGroup(group.key);
-                } else if (event.key === 'ArrowRight' && isCollapsed) {
-                  event.preventDefault();
-                  toggleGroup(group.key);
-                }
-              }}
             >
-              <span className="change-group-chevron">
-                {CHEVRON_RIGHT_ICON}
-              </span>
-              <span>{group.label}</span>
-              <span className="count-chip">{group.items.length}</span>
-            </button>
+              <button
+                type="button"
+                className="change-group-toggle"
+                aria-expanded={!isCollapsed}
+                onClick={() => toggleGroup(group.key)}
+                onKeyDown={(event) => {
+                  if (event.key === 'ArrowLeft' && !isCollapsed) {
+                    event.preventDefault();
+                    toggleGroup(group.key);
+                  } else if (event.key === 'ArrowRight' && isCollapsed) {
+                    event.preventDefault();
+                    toggleGroup(group.key);
+                  }
+                }}
+              >
+                <span className="change-group-chevron">
+                  {CHEVRON_RIGHT_ICON}
+                </span>
+                <span>{group.label}</span>
+                <span className="count-chip">{group.items.length}</span>
+              </button>
+              <div className="change-group-actions">
+                {group.key === 'staged' && (
+                  <button
+                    type="button"
+                    className="icon-button change-group-action"
+                    title={t('Unstage all')}
+                    aria-label={t('Unstage all')}
+                    disabled={busy}
+                    onClick={() =>
+                      onUnstage(group.items.map((item) => item.relativePath))
+                    }
+                  >
+                    {MINUS_ICON}
+                  </button>
+                )}
+                {group.key === 'changes' && (
+                  <button
+                    type="button"
+                    className="icon-button change-group-action"
+                    title={t('Stage all')}
+                    aria-label={t('Stage all')}
+                    disabled={busy}
+                    onClick={() =>
+                      onStage(group.items.map((item) => item.relativePath))
+                    }
+                  >
+                    {PLUS_ICON}
+                  </button>
+                )}
+              </div>
+            </div>
             {!isCollapsed &&
               group.items.map((change, index) => {
             const { name, dir } = splitPath(change.relativePath);
@@ -482,23 +516,16 @@ export function ChangesList({
                     handleRowClick(event, group, change, index)
                   }
                 >
-                  <span className={`change-badge ${toneOf(status)}`}>{status}</span>
+                  <span className="change-file-icon" aria-hidden="true">
+                    {FILE_ICON}
+                  </span>
                   <span className="change-name">{name}</span>
                   {dir && <span className="change-dir">{dir}</span>}
+                  <span className={`change-status ${toneOf(status)}`}>
+                    {status}
+                  </span>
                 </button>
                 <div className="change-actions">
-                  {status !== 'D' && (
-                    <button
-                      type="button"
-                      className="icon-button change-action"
-                      title={t('Open file')}
-                      aria-label={t('Open file')}
-                      disabled={busy}
-                      onClick={() => onOpenFile(openTargets(group, change))}
-                    >
-                      {OPEN_FILE_ICON}
-                    </button>
-                  )}
                   {group.staged ? (
                     <button
                       type="button"
