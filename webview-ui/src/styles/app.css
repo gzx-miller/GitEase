@@ -2755,11 +2755,17 @@ body.is-resizing * {
   align-items: center;
   height: 24px;
   padding: 0 9px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--input-border);
   border-radius: 999px;
+  background: var(--input-bg);
   color: var(--muted);
   font-size: 12px;
   cursor: pointer;
+}
+
+.target-mode:hover {
+  border-color: var(--muted);
+  color: var(--fg);
 }
 
 .target-mode input {
@@ -3745,12 +3751,18 @@ input[type='radio'] {
   -webkit-appearance: none;
   position: relative;
   flex: 0 0 auto;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   margin: 0;
-  border: 1px solid var(--border);
-  background: transparent;
+  border: 1px solid var(--vscode-checkbox-border, var(--muted));
+  background: var(--vscode-checkbox-background, var(--input-bg));
   cursor: pointer;
+  transition: background-color 80ms ease, border-color 80ms ease;
+}
+
+input[type='checkbox']:hover:not(:disabled),
+input[type='radio']:hover:not(:disabled) {
+  border-color: var(--accent);
 }
 
 input[type='checkbox'] {
@@ -3774,12 +3786,12 @@ input[type='radio']:checked {
 input[type='checkbox']:checked::after {
   content: '';
   position: absolute;
-  left: 3px;
+  left: 4px;
   top: 1px;
   width: 4px;
-  height: 7px;
+  height: 8px;
   border: solid #fff;
-  border-width: 0 1.5px 1.5px 0;
+  border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
 
@@ -3788,8 +3800,8 @@ input[type='radio']:checked::after {
   position: absolute;
   left: 3px;
   top: 3px;
-  width: 4px;
-  height: 4px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: #fff;
 }

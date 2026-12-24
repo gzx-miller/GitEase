@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.47.3] - 2026-12-23
+
+### Changed
+
+- All checkbox and radio controls across the webview are now 14px with a visible background and border, stronger hover feedback and clearer checked marks, so they no longer blend into the panel background.
+- Inactive Reference / Tag / HEAD~N / reflog pills in the target picker now use a filled background and stronger border.
+
 ## [0.47.2] - 2026-12-23
 
 ### Changed
