@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.49.1] - 2026-12-23
+
+### Added
+
+- File rows under Working tree changes now show a file-type icon (TypeScript, JavaScript, JSON, Markdown, styles, images, lockfiles, scripts and more), with a generic document icon for unknown types.
+
 ## [0.49.0] - 2026-12-23
 
 ### Added

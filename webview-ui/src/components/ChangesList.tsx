@@ -2,12 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent } from 'react';
 import {
   CHEVRON_RIGHT_ICON,
-  FILE_ICON,
   MINUS_ICON,
   PLUS_ICON,
   SPARKLE_ICON,
   UNDO_ICON
 } from '../actionIcons';
+import { FileTypeIcon } from '../fileIcons';
 import type { GitChange, RepoSnapshot } from '../../../src/git/types';
 import type { T } from '../i18n';
 import { useMenuKeyboard } from '../hooks/useMenuKeyboard';
@@ -506,7 +506,7 @@ export function ChangesList({
                   }
                 >
                   <span className="change-file-icon" aria-hidden="true">
-                    {FILE_ICON}
+                    <FileTypeIcon path={change.relativePath} />
                   </span>
                   <span className="change-name">{name}</span>
                   {dir && <span className="change-dir">{dir}</span>}
