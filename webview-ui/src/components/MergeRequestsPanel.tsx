@@ -6,12 +6,9 @@ import type {
   MergeRequestSummary
 } from '../../../src/git/types';
 import type { T } from '../i18n';
-import { formatAbsolute, formatRelative } from '../i18n';
 import type { MergeRequestFilter, MergeRequestsState } from '../state';
-import { useHoverDetail } from '../hooks/useHoverDetail';
 import { CommitDiffList } from './CommitDiffList';
 import { FilterSelect } from './FilterSelect';
-import { HoverCard } from './HoverCard';
 import { MergeRequestReviewDialog } from './MergeRequestReviewDialog';
 
 interface Props {
@@ -69,7 +66,6 @@ export function MergeRequestsPanel({
   onOpenExternal
 }: Props) {
   const [source, setSource] = useState(currentBranch ?? '');
-  const hover = useHoverDetail<MergeRequestSummary>();
 
   useEffect(() => {
     setSource(currentBranch ?? '');
@@ -251,14 +247,6 @@ export function MergeRequestsPanel({
                     type="button"
                     className="mr-item-main"
                     aria-expanded={expanded}
-                    onMouseEnter={(event) =>
-                      hover.show(
-                        `${item.id}-${item.url}`,
-                        item,
-                        event.currentTarget
-                      )
-                    }
-                    onMouseLeave={hover.hide}
                     onClick={() => onToggleDiff(item)}
                     onKeyDown={(event) => {
                       if (event.key === 'ArrowRight' && !expanded) {
@@ -282,14 +270,6 @@ export function MergeRequestsPanel({
                   <button
                     type="button"
                     className="mr-item-main is-link"
-                    onMouseEnter={(event) =>
-                      hover.show(
-                        `${item.id}-${item.url}`,
-                        item,
-                        event.currentTarget
-                      )
-                    }
-                    onMouseLeave={hover.hide}
                     onClick={() => onOpenExternal(item.url)}
                   >
                     {mainContent}
@@ -317,42 +297,6 @@ export function MergeRequestsPanel({
                   </button>
                 </span>
               </div>
-              {hover.active?.key === `${item.id}-${item.url}` && (
-                <HoverCard
-                  rect={hover.active.rect}
-                  onMouseEnter={hover.stay}
-                  onMouseLeave={hover.hide}
-                >
-                  <div className="hover-card-title">
-                    <span className={`mr-state ${label}`}>
-                      {t(label.charAt(0).toUpperCase() + label.slice(1))}
-                    </span>
-                    <span className="hover-card-id">#{item.id}</span>
-                  </div>
-                  <div className="hover-card-subject">{item.title}</div>
-                  <div className="hover-card-facts">
-                    <span>
-                      {item.source} → {item.target}
-                    </span>
-                    {item.author && (
-                      <span>
-                        {t('Author')}: {item.author}
-                      </span>
-                    )}
-                    {item.reviewers && item.reviewers.length > 0 && (
-                      <span>
-                        {t('Reviewers')}: {item.reviewers.join(', ')}
-                      </span>
-                    )}
-                  </div>
-                  {item.updatedAt ? (
-                    <div className="hover-card-muted">
-                      {formatRelative(item.updatedAt, locale)} ·{' '}
-                      {formatAbsolute(item.updatedAt, locale)}
-                    </div>
-                  ) : null}
-                </HoverCard>
-              )}
               {expanded && (
                 <div className="mr-diff">
                   {!diff || diff.loading ? (

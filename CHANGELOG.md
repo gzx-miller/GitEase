@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.47.4] - 2026-12-23
+
+### Changed
+
+- Removed the hover detail card from merge request list rows; row content, expand, review and open actions are unchanged.
+
 ## [0.47.3] - 2026-12-23
 
 ### Changed
