@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.48.0] - 2026-12-23
+
+### Changed
+
+- The progress bar under the Branches header is now shared by every branch operation: create, checkout, pull, push, sync, merge, reset, delete, rename, force push and publish. It appears from preparation through completion instead of only for checkout.
+
 ## [0.47.5] - 2026-12-23
 
 ### Changed

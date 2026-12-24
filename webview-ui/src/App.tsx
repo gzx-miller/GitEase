@@ -56,6 +56,20 @@ import type {
 const MR_INITIAL_LIMIT = 50;
 const MR_LOAD_MORE_STEP = 50;
 
+const BRANCH_PROGRESS_ACTIONS = new Set<ActionType>([
+  'createBranch',
+  'checkout',
+  'pull',
+  'push',
+  'sync',
+  'merge',
+  'reset',
+  'deleteBranch',
+  'renameBranch',
+  'forcePush',
+  'publishBranch'
+]);
+
 function selectionSignature(selection: Selection): string {
   switch (selection.kind) {
     case 'branches':
@@ -132,6 +146,7 @@ export function App() {
   const memberRequestId = useRef(0);
   const previewRequestId = useRef(0);
   const checkoutPendingRef = useRef(false);
+  const [branchProgress, setBranchProgress] = useState(false);
   const lastCommitKey = useRef('');
   const lastSelectionKey = useRef('');
   const [commitMessage, setCommitMessage] = useState('');
@@ -190,11 +205,13 @@ export function App() {
         case 'prepareFailed':
           checkoutPendingRef.current = false;
           setCheckoutBranch(null);
+          setBranchProgress(false);
           dispatch({ type: 'prepareFailed', message: message.message });
           break;
         case 'checkoutRemoteFailed':
           checkoutPendingRef.current = false;
           setCheckoutBranch(null);
+          setBranchProgress(false);
           break;
         case 'preparedAction':
           dispatch({
@@ -210,6 +227,7 @@ export function App() {
           dispatch({ type: 'runCommandFinished', message });
           break;
         case 'runFinished':
+          setBranchProgress(false);
           if (checkoutPendingRef.current) {
             checkoutPendingRef.current = false;
             setCheckoutBranch(null);
@@ -517,15 +535,7 @@ export function App() {
     setCheckoutBranch(fullName);
     dispatch({ type: 'select', selection });
     requestStates(selection);
-    const requestId = ++nextId.current;
-    dispatch({ type: 'prepareStart' });
-    post({
-      type: 'prepareAction',
-      requestId,
-      selection,
-      actionType: 'checkout',
-      options: {}
-    });
+    requestPrepare('checkout', {}, selection);
   };
 
   const handleCheckoutRemote = (fullName: string): void => {
@@ -546,6 +556,7 @@ export function App() {
     }
     checkoutPendingRef.current = true;
     setCheckoutBranch(fullName);
+    setBranchProgress(true);
     post({ type: 'checkoutRemoteBranch', branch: fullName });
   };
 
@@ -565,6 +576,9 @@ export function App() {
     options: ActionOptions,
     selection: Selection = state.selection
   ): void => {
+    if (BRANCH_PROGRESS_ACTIONS.has(actionType)) {
+      setBranchProgress(true);
+    }
     const requestId = ++nextId.current;
     dispatch({ type: 'prepareStart' });
     post({
@@ -860,6 +874,7 @@ export function App() {
   const handleCancelPrepared = (planId: string): void => {
     checkoutPendingRef.current = false;
     setCheckoutBranch(null);
+    setBranchProgress(false);
     post({ type: 'cancelPreparedAction', planId });
   };
 
@@ -868,6 +883,7 @@ export function App() {
       checkoutPendingRef.current = false;
       setCheckoutBranch(null);
     }
+    setBranchProgress(false);
     dispatch({ type: 'closeDialog' });
   };
 
@@ -1105,9 +1121,10 @@ export function App() {
           open={state.sections.branches}
           onToggle={() => toggleSection('branches')}
           progress={
-            checkoutBranch !== null && (state.preparing || state.busy)
+            branchProgress &&
+            (state.preparing || state.busy || state.pendingExecute !== null)
           }
-          progressLabel={t('Checking out…')}
+          progressLabel={t('Running…')}
           resizable={false}
           onHeightChange={handleSectionHeight}
           height={sectionHeights.branches}
