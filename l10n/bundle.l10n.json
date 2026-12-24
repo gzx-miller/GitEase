@@ -213,6 +213,8 @@
   "Move {0} forward to {1}": "Move {0} forward to {1}",
   "{0} commits will no longer be reachable from {1}": "{0} commits will no longer be reachable from {1}",
   "Hard reset discards uncommitted changes": "Hard reset discards uncommitted changes",
+  "The reset target is not the upstream of {0}. Resetting to another ref may cause unexpected changes.": "The reset target is not the upstream of {0}. Resetting to another ref may cause unexpected changes.",
+  "{0} has no upstream branch. Resetting to another ref may cause unexpected changes.": "{0} has no upstream branch. Resetting to another ref may cause unexpected changes.",
   "I understand: uncommitted changes and commits will be lost.": "I understand: uncommitted changes and commits will be lost.",
   "Remote branch does not exist. Use Push instead.": "Remote branch does not exist. Use Push instead.",
   "Local and remote are identical": "Local and remote are identical",

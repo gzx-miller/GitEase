@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.46.1] - 2026-12-23
+
+### Changed
+
+- The reset confirmation now warns when the chosen target is not the upstream of the current branch (including branches without an upstream), so resetting to an unrelated ref cannot silently rewrite history.
+
 ## [0.46.0] - 2026-12-23
 
 ### Added

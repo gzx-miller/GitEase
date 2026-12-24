@@ -581,6 +581,53 @@ describe('direction and reset safety', () => {
       'Reset is only available for its upstream branch'
     );
   });
+
+  it('warns when an explicit reset target is not the upstream', () => {
+    const main = makeBranch({
+      name: 'main',
+      sha: 'bbb',
+      head: true,
+      upstream: 'origin/main'
+    });
+    const originMain = makeBranch({
+      name: 'origin/main',
+      kind: 'remote',
+      remote: 'origin',
+      remoteBranch: 'main',
+      sha: 'aaa'
+    });
+    const dev = makeBranch({ name: 'dev', sha: 'ccc' });
+    const snapshot = makeSnapshot({ branches: [main, originMain, dev] });
+    const warning =
+      'The reset target is not the upstream of main. Resetting to another ref may cause unexpected changes.';
+
+    const toUpstream = stateOf(
+      build(makeAnalysis(snapshot, [main]), snapshot, { target: 'origin/main' }),
+      'reset'
+    );
+    expect(toUpstream.enabled).toBe(true);
+    expect(toUpstream.risk.reasons).not.toContain(warning);
+
+    const toLocal = stateOf(
+      build(makeAnalysis(snapshot, [main]), snapshot, { target: 'dev' }),
+      'reset'
+    );
+    expect(toLocal.enabled).toBe(true);
+    expect(toLocal.risk.level).toBe('warning');
+    expect(toLocal.risk.reasons).toContain(warning);
+
+    const solo = makeBranch({ name: 'solo', sha: 'ddd', head: true });
+    const soloSnapshot = makeSnapshot({ branches: [solo] });
+    const noUpstream = stateOf(
+      build(makeAnalysis(soloSnapshot, [solo]), soloSnapshot, {
+        target: 'HEAD~1'
+      }),
+      'reset'
+    );
+    expect(noUpstream.risk.reasons).toContain(
+      'solo has no upstream branch. Resetting to another ref may cause unexpected changes.'
+    );
+  });
 });
 
 describe('branch management actions', () => {

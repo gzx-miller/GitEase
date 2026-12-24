@@ -52,6 +52,50 @@ export function remoteNameFromUpstream(
   return match?.remote;
 }
 
+function normalizeRefName(value: string): string {
+  return value
+    .trim()
+    .replace(/^refs\/remotes\//, '')
+    .replace(/^refs\/heads\//, '');
+}
+
+function targetsUpstreamRef(
+  snapshot: RepoSnapshot,
+  head: BranchRef,
+  target: string
+): boolean {
+  const upstream = head.upstream?.trim();
+  if (!upstream) {
+    return false;
+  }
+  if (target === '@{upstream}' || target === '@{u}' || target === '@{U}') {
+    return true;
+  }
+  if (normalizeRefName(target) === normalizeRefName(upstream)) {
+    return true;
+  }
+  const upstreamBranch = snapshot.branches.find(
+    (branch) =>
+      branch.name === upstream ||
+      branch.fullName === upstream ||
+      normalizeRefName(branch.fullName) === normalizeRefName(upstream)
+  );
+  if (
+    upstreamBranch &&
+    (target === upstreamBranch.fullName || target === upstreamBranch.name)
+  ) {
+    return true;
+  }
+  const targetBranch = snapshot.branches.find(
+    (branch) => branch.name === target || branch.fullName === target
+  );
+  const targetTag = snapshot.tags.find((tag) => tag.name === target);
+  const targetSha = targetBranch?.sha ?? targetTag?.sha;
+  return Boolean(
+    targetSha && (targetSha === upstreamBranch?.sha || targetSha === head.sha)
+  );
+}
+
 export function resolvePushPair(
   analysis: SelectionAnalysis,
   snapshot: RepoSnapshot
@@ -649,6 +693,20 @@ export function buildBranchActionStates(ctx: BuildContext): ActionsBuildResult {
         if (protectedWarning) {
           level = escalate(level, 'warning');
           reasons.push(protectedWarning);
+        }
+        if (enabled && explicitTarget && !targetsUpstreamRef(snapshot, head, explicitTarget)) {
+          level = escalate(level, 'warning');
+          reasons.push(
+            head.upstream
+              ? t(
+                  'The reset target is not the upstream of {0}. Resetting to another ref may cause unexpected changes.',
+                  head.name
+                )
+              : t(
+                  '{0} has no upstream branch. Resetting to another ref may cause unexpected changes.',
+                  head.name
+                )
+          );
         }
       }
     } else {

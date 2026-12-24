@@ -213,6 +213,8 @@
   "Move {0} forward to {1}": "将 {0} 移动到 {1}",
   "{0} commits will no longer be reachable from {1}": "{0} 个提交将不再被 {1} 引用",
   "Hard reset discards uncommitted changes": "hard 重置会丢弃未提交修改",
+  "The reset target is not the upstream of {0}. Resetting to another ref may cause unexpected changes.": "重置目标不是 {0} 的上游分支。重置到其他引用可能导致难以预料的变化。",
+  "{0} has no upstream branch. Resetting to another ref may cause unexpected changes.": "{0} 没有上游分支。重置到其他引用可能导致难以预料的变化。",
   "I understand: uncommitted changes and commits will be lost.": "我了解：未提交修改与提交将会丢失。",
   "Remote branch does not exist. Use Push instead.": "远端分支不存在，请使用推送。",
   "Local and remote are identical": "本地与远端一致",

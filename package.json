@@ -2,7 +2,7 @@
   "name": "git-branch-map",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.46.0",
+  "version": "0.46.1",
   "license": "MIT",
   "author": {
     "name": "Gzx Miller",
