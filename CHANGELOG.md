@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.50.3] - 2026-12-25
+
+### Changed
+
+- Icon: deepened the gradient to a dark glass tile, replaced the thin rim with a thick frosted glass edge that no longer splinters at small sizes, and added layered shadows under the branch glyph and along the rim for more depth.
+
 ## [0.50.2] - 2026-12-25
 
 ### Changed

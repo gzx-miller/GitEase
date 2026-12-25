@@ -1,42 +1,48 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
   <defs>
     <linearGradient id="tile" x1="54" y1="20" x2="464" y2="496" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#141B7A"/>
-      <stop offset="0.26" stop-color="#3D16A6"/>
-      <stop offset="0.5" stop-color="#7E1499"/>
-      <stop offset="0.71" stop-color="#C01A5F"/>
-      <stop offset="0.88" stop-color="#E8501F"/>
-      <stop offset="1" stop-color="#F59A28"/>
+      <stop offset="0" stop-color="#080C33"/>
+      <stop offset="0.26" stop-color="#1B0B55"/>
+      <stop offset="0.5" stop-color="#3E0B60"/>
+      <stop offset="0.7" stop-color="#6D0E48"/>
+      <stop offset="0.87" stop-color="#912C17"/>
+      <stop offset="1" stop-color="#B35E14"/>
     </linearGradient>
     <radialGradient id="auroraA" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(96 40) rotate(30) scale(280 220)">
-      <stop offset="0" stop-color="#2BB8F5" stop-opacity="0.34"/>
-      <stop offset="1" stop-color="#2BB8F5" stop-opacity="0"/>
+      <stop offset="0" stop-color="#1E9BD8" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#1E9BD8" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="auroraB" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(474 472) rotate(-34) scale(300 240)">
-      <stop offset="0" stop-color="#F5A623" stop-opacity="0.36"/>
-      <stop offset="1" stop-color="#F5A623" stop-opacity="0"/>
+      <stop offset="0" stop-color="#E09922" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#E09922" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="auroraC" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(404 88) rotate(118) scale(230 190)">
-      <stop offset="0" stop-color="#F03BC0" stop-opacity="0.3"/>
-      <stop offset="1" stop-color="#F03BC0" stop-opacity="0"/>
+      <stop offset="0" stop-color="#C22B9E" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#C22B9E" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="vignette" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(256 248) scale(360)">
-      <stop offset="0.5" stop-color="#0C0220" stop-opacity="0"/>
-      <stop offset="1" stop-color="#0C0220" stop-opacity="0.38"/>
+      <stop offset="0.45" stop-color="#05010F" stop-opacity="0"/>
+      <stop offset="1" stop-color="#05010F" stop-opacity="0.46"/>
     </radialGradient>
-    <linearGradient id="glassGlow" x1="52" y1="36" x2="252" y2="262" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#FFFFFF" stop-opacity="0.2"/>
+    <linearGradient id="topSheen" x1="256" y1="0" x2="256" y2="200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.12"/>
       <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="innerShade" x1="256" y1="250" x2="256" y2="512" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#12042A" stop-opacity="0"/>
-      <stop offset="1" stop-color="#12042A" stop-opacity="0.32"/>
+    <linearGradient id="innerShade" x1="256" y1="230" x2="256" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#05010F" stop-opacity="0"/>
+      <stop offset="1" stop-color="#05010F" stop-opacity="0.45"/>
     </linearGradient>
-    <linearGradient id="rim" x1="86" y1="58" x2="432" y2="464" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.88"/>
-      <stop offset="0.3" stop-color="#FFFFFF" stop-opacity="0.34"/>
-      <stop offset="0.62" stop-color="#FFFFFF" stop-opacity="0.1"/>
-      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.34"/>
+    <linearGradient id="glassRing" x1="76" y1="44" x2="446" y2="474" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.44"/>
+      <stop offset="0.2" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="0.48" stop-color="#FFFFFF" stop-opacity="0.04"/>
+      <stop offset="0.76" stop-color="#FFFFFF" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.32"/>
+    </linearGradient>
+    <linearGradient id="glassTint" x1="70" y1="40" x2="450" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#67E8F9" stop-opacity="0.2"/>
+      <stop offset="0.45" stop-color="#67E8F9" stop-opacity="0"/>
+      <stop offset="1" stop-color="#FFB020" stop-opacity="0.18"/>
     </linearGradient>
     <linearGradient id="stem" x1="150" y1="90" x2="210" y2="400" gradientUnits="userSpaceOnUse">
       <stop stop-color="#FFFFFF"/>
@@ -48,12 +54,20 @@
       <stop offset="1" stop-color="#F0E9FC"/>
     </radialGradient>
     <linearGradient id="branch" x1="182" y1="392" x2="352" y2="246" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#6FF2E0"/>
-      <stop offset="0.55" stop-color="#21CCBC"/>
+      <stop stop-color="#74F4E2"/>
+      <stop offset="0.55" stop-color="#23D0C0"/>
       <stop offset="1" stop-color="#009B9E"/>
     </linearGradient>
-    <filter id="lift" x="-30%" y="-30%" width="160%" height="170%">
-      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#10001F" flood-opacity="0.55"/>
+    <mask id="rimMask">
+      <rect width="512" height="512" rx="116" fill="#FFFFFF"/>
+      <rect x="18" y="18" width="476" height="476" rx="98" fill="#000000"/>
+    </mask>
+    <filter id="lift" x="-40%" y="-40%" width="180%" height="190%">
+      <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#000000" flood-opacity="0.5"/>
+      <feDropShadow dx="0" dy="26" stdDeviation="26" flood-color="#000000" flood-opacity="0.4"/>
+    </filter>
+    <filter id="rimShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="10"/>
     </filter>
     <clipPath id="tileClip">
       <rect width="512" height="512" rx="116"/>
@@ -66,12 +80,14 @@
     <rect width="512" height="512" fill="url(#auroraB)"/>
     <rect width="512" height="512" fill="url(#auroraC)"/>
     <rect width="512" height="512" fill="url(#vignette)"/>
-    <rect width="512" height="512" fill="url(#glassGlow)"/>
+    <rect width="512" height="512" fill="url(#topSheen)"/>
     <rect width="512" height="512" fill="url(#innerShade)"/>
 
-    <!-- 同心圆角亮边：避免多层描边错位产生毛刺 -->
-    <rect x="7.5" y="7.5" width="497" height="497" rx="108.5" stroke="url(#rim)" stroke-width="3" fill="none"/>
-    <rect x="1" y="1" width="510" height="510" rx="115" stroke="#0C0220" stroke-opacity="0.32" stroke-width="1.5" fill="none"/>
+    <!-- 厚玻璃边缘：整圈渐变色带 + 底部彩色折射 -->
+    <rect width="512" height="512" fill="url(#glassTint)" mask="url(#rimMask)"/>
+    <rect width="512" height="512" fill="url(#glassRing)" mask="url(#rimMask)"/>
+    <!-- 玻璃边缘内侧投影，制造厚度与下沉感 -->
+    <rect x="24" y="24" width="464" height="464" rx="93" stroke="#05010F" stroke-opacity="0.4" stroke-width="12" fill="none" filter="url(#rimShadow)"/>
 
     <g filter="url(#lift)">
       <!-- 分支弧线：与白色主干同宽 -->
@@ -85,4 +101,7 @@
       <circle cx="354" cy="238" r="44" fill="url(#node)"/>
     </g>
   </g>
+
+  <!-- 外轮廓，收住玻璃边缘 -->
+  <rect x="1" y="1" width="510" height="510" rx="115" stroke="#04010C" stroke-opacity="0.55" stroke-width="2" fill="none"/>
 </svg>
