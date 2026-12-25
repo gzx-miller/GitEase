@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.50.7] - 2026-12-25
+
+### Changed
+
+- Activity bar icon now fills more of the 24×24 canvas with thicker strokes and dots, matching the visual size and weight of VS Code's built-in activity bar icons.
+
 ## [0.50.6] - 2026-12-25
 
 ### Changed
