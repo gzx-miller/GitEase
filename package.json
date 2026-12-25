@@ -2,7 +2,7 @@
   "name": "gitease",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.50.4",
+  "version": "0.50.5",
   "license": "MIT",
   "author": {
     "name": "Gzx Miller",

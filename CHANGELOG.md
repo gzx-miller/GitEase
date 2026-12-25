@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.50.5] - 2026-12-25
+
+### Changed
+
+- Icon: removed the dark shadow inside the glass rim that was dulling the gradient colors. Depth now comes from the branch glyph itself — nodes, trunk and curve cast layered shadows onto the tile and onto each other.
+
 ## [0.50.4] - 2026-12-25
 
 ### Added
