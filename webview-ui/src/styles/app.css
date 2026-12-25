@@ -422,6 +422,12 @@ body.is-resizing * {
   padding: 2px 8px 10px;
 }
 
+/* Panels with their own filter bar and scrollable list: keep the filter fixed. */
+.accordion-body:has(> .commit-panel),
+.accordion-body:has(> .mr-panel) {
+  overflow: hidden;
+}
+
 .count-chip {
   font-size: 11px;
   padding: 0 6px;
@@ -1609,6 +1615,8 @@ body.is-resizing * {
   flex-direction: column;
   gap: 6px;
   min-width: 0;
+  height: 100%;
+  min-height: 0;
 }
 
 .commit-head {
@@ -1616,6 +1624,7 @@ body.is-resizing * {
   align-items: center;
   gap: 8px;
   min-width: 0;
+  flex: 0 0 auto;
 }
 
 .commit-head .commit-branch-control {
@@ -1640,6 +1649,7 @@ body.is-resizing * {
   display: flex;
   align-items: center;
   min-width: 0;
+  flex: 0 0 auto;
 }
 
 .commit-search-input {
@@ -1794,6 +1804,10 @@ body.is-resizing * {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .commit-item {
@@ -2342,6 +2356,7 @@ body.is-resizing * {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+  flex: 0 0 auto;
 }
 
 .commit-count-text {
@@ -3572,10 +3587,29 @@ body.is-resizing * {
   line-height: 1.4;
 }
 
+.mr-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
 .mr-list {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.mr-toolbar {
+  flex: 0 0 auto;
+}
+
+.mr-filters {
+  flex: 0 0 auto;
 }
 
 .mr-load-more {

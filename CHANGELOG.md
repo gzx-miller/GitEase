@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.49.2] - 2026-12-23
+
+### Fixed
+
+- The commit filter area (branch picker, Only my commits, message search) and the merge request filter toolbar now stay pinned while their lists scroll, instead of scrolling away with the list.
+
 ## [0.49.1] - 2026-12-23
 
 ### Added

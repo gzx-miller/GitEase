@@ -158,7 +158,7 @@ export function MergeRequestsPanel({
   }
 
   return (
-    <div className="mr-list">
+    <div className="mr-panel">
       <div className="mr-toolbar">
         <FilterSelect
           className="mr-source-control"
@@ -208,12 +208,13 @@ export function MergeRequestsPanel({
           </button>
         ))}
       </div>
-      {bySource.length === 0 ? (
-        <p className="panel-hint">{t('No merge requests for this branch')}</p>
-      ) : visible.length === 0 ? (
-        <p className="panel-hint">{t('No merge requests')}</p>
-      ) : (
-        visible.map((item) => {
+      <div className="mr-list">
+        {bySource.length === 0 ? (
+          <p className="panel-hint">{t('No merge requests for this branch')}</p>
+        ) : visible.length === 0 ? (
+          <p className="panel-hint">{t('No merge requests')}</p>
+        ) : (
+          visible.map((item) => {
           const label = stateLabel(item);
           const expandable = label !== 'merged';
           const expanded = expandable && state.expanded.includes(item.id);
@@ -345,18 +346,19 @@ export function MergeRequestsPanel({
               )}
             </div>
           );
-        })
-      )}
-      {state.hasMore && (
-        <button
-          type="button"
-          className="ghost-button mr-load-more"
-          disabled={state.loading}
-          onClick={onLoadMore}
-        >
-          {state.loading ? t('Loading…') : t('Load more')}
-        </button>
-      )}
+          })
+        )}
+        {state.hasMore && (
+          <button
+            type="button"
+            className="ghost-button mr-load-more"
+            disabled={state.loading}
+            onClick={onLoadMore}
+          >
+            {state.loading ? t('Loading…') : t('Load more')}
+          </button>
+        )}
+      </div>
       {reviewItem && (
         <MergeRequestReviewDialog
           item={reviewItem}
