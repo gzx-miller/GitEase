@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.50.8] - 2026-12-25
+
+### Changed
+
+- Activity bar icon is now calibrated to the same 18×24 optical size as VS Code's built-in source control glyph, so it no longer looks smaller than the neighboring activity bar icons.
+
 ## [0.50.7] - 2026-12-25
 
 ### Changed
