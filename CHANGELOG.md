@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.51.4] - 2026-12-25
+
+### Fixed
+
+- The activity bar badge now disappears when the changed-file count returns to zero, such as after discarding changes or committing. VS Code does not clear a WebviewView badge when it is set to `undefined`, so GitEase now publishes a zero-value badge that the activity bar renders as hidden.
+
 ## [0.51.3] - 2026-12-25
 
 ### Fixed

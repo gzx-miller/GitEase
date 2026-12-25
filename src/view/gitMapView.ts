@@ -280,10 +280,13 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     if (!this.view) {
       return;
     }
-    this.view.badge =
-      count > 0
-        ? { value: count, tooltip: this.translate('{0} files', count) }
-        : undefined;
+    // VS Code does not clear the activity bar badge when a WebviewView badge
+    // is set to undefined, so always publish a badge; the activity bar hides
+    // number badges whose total is 0.
+    this.view.badge = {
+      value: count,
+      tooltip: count > 0 ? this.translate('{0} files', count) : ''
+    };
   }
 
   private notify(level: 'info' | 'warn' | 'error', message: string): void {
