@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.50.2] - 2026-12-25
+
+### Changed
+
+- Icon refinements: darker, richer gradient background, a single smooth glass rim without the layered edge artifacts, and the teal branch curve now matches the white trunk width.
+
 ## [0.50.1] - 2026-12-25
 
 ### Changed
