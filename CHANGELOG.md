@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.50.6] - 2026-12-25
+
+### Changed
+
+- File type icons now use the same Seti icon font, color definitions and file-name/extension/language mapping as VS Code's default file icon theme, including light and dark variants. Special names such as `readme.md`, `tsconfig.json`, `.env`, `.gitignore` and Vite config files now match the Explorer.
+
 ## [0.50.5] - 2026-12-25
 
 ### Changed

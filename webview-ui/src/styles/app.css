@@ -1247,6 +1247,14 @@ body.is-resizing * {
   text-align: left;
 }
 
+@font-face {
+  font-family: 'gitease-seti';
+  src: url('../assets/seti.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
 .file-type-icon {
   display: inline-flex;
   align-items: center;
@@ -1261,6 +1269,21 @@ body.is-resizing * {
   width: 16px;
   height: 16px;
   display: block;
+}
+
+.seti-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  font-family: 'gitease-seti';
+  font-size: 19.5px;
+  line-height: 1;
+  font-weight: normal;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
 }
 
 .change-status {
