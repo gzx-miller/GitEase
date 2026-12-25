@@ -193,6 +193,7 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
   resolveWebviewView(view: vscode.WebviewView): void {
     this.view = view;
     this.viewDisposables = [];
+    this.updateBadge();
     view.webview.options = {
       enableScripts: true,
       localResourceRoots: [
@@ -258,6 +259,17 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
 
   private post(message: ToWebviewMessage): void {
     void this.view?.webview.postMessage(message);
+  }
+
+  private updateBadge(): void {
+    if (!this.view) {
+      return;
+    }
+    const count = this.snapshot?.changes.length ?? 0;
+    this.view.badge =
+      count > 0
+        ? { value: count, tooltip: this.translate('{0} files', count) }
+        : undefined;
   }
 
   private notify(level: 'info' | 'warn' | 'error', message: string): void {
@@ -532,6 +544,7 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     if (!root) {
       this.activeRoot = undefined;
       this.snapshot = undefined;
+      this.updateBadge();
       updateStatusBar(null);
       this.sendInit('Open a folder that is a Git repository to use GitEase.');
       return;
@@ -551,6 +564,7 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
       this.snapshot = snapshot;
       this.lastScanAt = Date.now();
       clearComparisonCache();
+      this.updateBadge();
       updateStatusBar(snapshot);
       this.setupWatcher();
       if (initial) {
@@ -610,6 +624,7 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     try {
       this.snapshot = await this.scanner.scan(this.activeRoot, path.basename(this.activeRoot));
       this.lastScanAt = Date.now();
+      this.updateBadge();
       updateStatusBar(this.snapshot);
       this.sendState();
     } catch (error) {

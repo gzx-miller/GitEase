@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.50.9] - 2026-12-25
+
+### Added
+
+- The GitEase activity bar icon now shows a badge with the number of changed files, matching VS Code's Source Control badge. The badge clears when there are no changes.
+
 ## [0.50.8] - 2026-12-25
 
 ### Changed
