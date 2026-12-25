@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.50.1] - 2026-12-25
+
+### Changed
+
+- New extension icon: a vivid multicolor gradient tile with a glassy bright rim, keeping the white branch glyph and the teal branch curve.
+
 ## [0.50.0] - 2026-12-23
 
 ### Changed
