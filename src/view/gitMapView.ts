@@ -186,7 +186,21 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
       vscode.workspace.registerTextDocumentContentProvider(COMMIT_DIFF_SCHEME, {
         provideTextDocumentContent: (uri) =>
           this.provideCommitDiffContent(uri)
-      })
+      }),
+      vscode.workspace.onDidCreateFiles((event) =>
+        this.handleWorkspaceFileUris(event.files)
+      ),
+      vscode.workspace.onDidDeleteFiles((event) =>
+        this.handleWorkspaceFileUris(event.files)
+      ),
+      vscode.workspace.onDidRenameFiles((event) =>
+        this.handleWorkspaceFileUris(
+          event.files.flatMap((file) => [file.oldUri, file.newUri])
+        )
+      ),
+      vscode.workspace.onDidSaveTextDocument((document) =>
+        this.handleDocumentSaved(document)
+      )
     );
     GitMapViewProvider.current = this;
   }
@@ -208,11 +222,6 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
       (message: FromWebviewMessage) => {
         void this.onMessage(message);
       },
-      undefined,
-      this.viewDisposables
-    );
-    vscode.workspace.onDidSaveTextDocument(
-      (document) => this.handleDocumentSaved(document),
       undefined,
       this.viewDisposables
     );
@@ -697,7 +706,7 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     if (document.uri.scheme !== 'file') {
       return;
     }
-    if (!this.activeRoot || !this.view?.visible) {
+    if (!this.activeRoot) {
       return;
     }
     if (!this.readConfig().autoRefresh) {
@@ -708,7 +717,33 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     if (saved !== root && !saved.startsWith(root + path.sep)) {
       return;
     }
-    this.scheduleRefresh();
+    if (this.view?.visible) {
+      this.scheduleRefresh();
+    } else {
+      this.scheduleBadgeRefresh();
+    }
+  }
+
+  private handleWorkspaceFileUris(uris: readonly vscode.Uri[]): void {
+    if (!this.activeRoot || !this.readConfig().autoRefresh) {
+      return;
+    }
+    const root = path.resolve(this.activeRoot);
+    const relevant = uris.some((uri) => {
+      if (uri.scheme !== 'file') {
+        return false;
+      }
+      const resolved = path.resolve(uri.fsPath);
+      return resolved === root || resolved.startsWith(root + path.sep);
+    });
+    if (!relevant) {
+      return;
+    }
+    if (this.view?.visible) {
+      this.scheduleRefresh();
+    } else {
+      this.scheduleBadgeRefresh();
+    }
   }
 
   private async setupWatcher(): Promise<void> {

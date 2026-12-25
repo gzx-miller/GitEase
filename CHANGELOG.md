@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.51.3] - 2026-12-25
+
+### Fixed
+
+- Explorer file operations (create, delete, rename) and editor saves now update the changed-file badge directly, even while the GitEase view is hidden and without relying on the webview being active.
+
 ## [0.51.2] - 2026-12-25
 
 ### Fixed
