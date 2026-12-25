@@ -52,7 +52,6 @@ const PINNED_MEMBERS_KEY = 'gitBranchMap.pinnedMembers';
 const PINNED_BRANCHES_KEY = 'gitBranchMap.pinnedBranches';
 const PINNED_MR_SOURCES_KEY = 'gitBranchMap.pinnedMergeRequestSources';
 const COMMIT_DIFF_SCHEME = 'git-branch-map-diff';
-const COMMIT_STALE_MS = 5000;
 
 function parseWatchBranches(value: string[] | string): string[] {
   const parts = Array.isArray(value) ? value : value.split(';');
@@ -154,8 +153,10 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
   private scanner: RepoScanner | undefined;
   private snapshot: RepoSnapshot | undefined;
   private watcher: vscode.Disposable | undefined;
+  private fileWatcher: vscode.FileSystemWatcher | undefined;
   private watcherToken = 0;
   private refreshTimer: NodeJS.Timeout | undefined;
+  private badgeTimer: NodeJS.Timeout | undefined;
   private running = false;
   private scanning = false;
   private pendingScan = false;
@@ -219,24 +220,18 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     view.onDidChangeVisibility(
       () => {
         if (view.visible) {
-          this.updateBadge();
-          if (
-            this.snapshot &&
-            Date.now() - this.lastScanAt > COMMIT_STALE_MS &&
-            !this.running
-          ) {
-            void this.refreshNow();
-          } else {
-            void this.setupWatcher();
+          if (this.badgeTimer) {
+            clearTimeout(this.badgeTimer);
+            this.badgeTimer = undefined;
           }
-          return;
+          void this.refreshNow();
         }
-        this.watcher?.dispose();
-        this.watcher = undefined;
+        return;
       },
       undefined,
       this.viewDisposables
     );
+    void this.setupWatcher();
   }
 
   dispose(): void {
@@ -250,11 +245,17 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     }
     this.viewDisposables = [];
     this.view = undefined;
+    this.fileWatcher?.dispose();
+    this.fileWatcher = undefined;
     this.watcher?.dispose();
     this.watcher = undefined;
     if (this.refreshTimer) {
       clearTimeout(this.refreshTimer);
       this.refreshTimer = undefined;
+    }
+    if (this.badgeTimer) {
+      clearTimeout(this.badgeTimer);
+      this.badgeTimer = undefined;
     }
   }
 
@@ -263,10 +264,13 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
   }
 
   private updateBadge(): void {
+    this.setBadgeCount(this.snapshot?.changes.length ?? 0);
+  }
+
+  private setBadgeCount(count: number): void {
     if (!this.view) {
       return;
     }
-    const count = this.snapshot?.changes.length ?? 0;
     this.view.badge =
       count > 0
         ? { value: count, tooltip: this.translate('{0} files', count) }
@@ -664,6 +668,31 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     }, 600);
   }
 
+  private scheduleBadgeRefresh(): void {
+    if (this.badgeTimer) {
+      clearTimeout(this.badgeTimer);
+    }
+    this.badgeTimer = setTimeout(() => {
+      this.badgeTimer = undefined;
+      void this.refreshBadgeCount();
+    }, 600);
+  }
+
+  private async refreshBadgeCount(): Promise<void> {
+    if (!this.scanner || !this.activeRoot || this.running || this.scanning) {
+      return;
+    }
+    const root = this.activeRoot;
+    try {
+      const count = await this.scanner.countChanges(root);
+      if (count !== undefined && root === this.activeRoot) {
+        this.setBadgeCount(count);
+      }
+    } catch {
+      // Keep the previous badge when a transient status call fails.
+    }
+  }
+
   private handleDocumentSaved(document: vscode.TextDocument): void {
     if (document.uri.scheme !== 'file') {
       return;
@@ -686,16 +715,49 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     const token = ++this.watcherToken;
     this.watcher?.dispose();
     this.watcher = undefined;
+    this.fileWatcher?.dispose();
+    this.fileWatcher = undefined;
 
     if (!this.service || !this.activeRoot || !this.readConfig().autoRefresh) {
       return;
     }
-    if (!this.view?.visible) {
+    if (!this.view) {
       return;
     }
 
+    const root = this.activeRoot;
+    const fileWatcher = vscode.workspace.createFileSystemWatcher(
+      new vscode.RelativePattern(root, '**/*')
+    );
+    const onFileEvent = (uri: vscode.Uri): void => {
+      const relative = path.relative(root, uri.fsPath);
+      if (
+        !relative ||
+        relative.startsWith('..') ||
+        relative.split(path.sep).includes('.git')
+      ) {
+        return;
+      }
+      if (!this.readConfig().autoRefresh) {
+        return;
+      }
+      if (this.view?.visible) {
+        this.scheduleRefresh();
+      } else {
+        this.scheduleBadgeRefresh();
+      }
+    };
+    fileWatcher.onDidCreate(onFileEvent);
+    fileWatcher.onDidChange(onFileEvent);
+    fileWatcher.onDidDelete(onFileEvent);
+    this.fileWatcher = fileWatcher;
+
     const gitDir = await this.resolveGitDir();
     if (!gitDir || token !== this.watcherToken) {
+      fileWatcher.dispose();
+      if (this.fileWatcher === fileWatcher) {
+        this.fileWatcher = undefined;
+      }
       return;
     }
 
@@ -715,7 +777,11 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
           continue;
         }
         const watcher = fs.watch(target, { persistent: false }, () => {
-          this.scheduleRefresh();
+          if (this.view?.visible) {
+            this.scheduleRefresh();
+          } else {
+            this.scheduleBadgeRefresh();
+          }
         });
         watcher.on('error', () => undefined);
         watchers.push(watcher);

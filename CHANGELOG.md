@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.51.2] - 2026-12-25
+
+### Fixed
+
+- The activity bar changed-file badge now updates when files are restored, deleted, or modified outside the GitEase view (for example after discarding changes in VS Code's built-in Source Control). GitEase now watches the working tree and refreshes the badge with a lightweight status check while its view is hidden, then performs a full refresh when the view becomes visible again.
+
 ## [0.51.1] - 2026-12-25
 
 ### Fixed

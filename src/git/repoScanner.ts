@@ -78,6 +78,14 @@ export class RepoScanner {
     private readonly riskTracker?: RemoteRiskTracker
   ) {}
 
+  async countChanges(root: string): Promise<number | undefined> {
+    const result = await this.service.run(['status', '--porcelain']);
+    if (result.exitCode !== 0) {
+      return undefined;
+    }
+    return parsePorcelainChanges(result.stdout, root).length;
+  }
+
   async scan(root: string, name: string): Promise<RepoSnapshot> {
     let gitVersion = this.gitVersion;
     if (!gitVersion) {
