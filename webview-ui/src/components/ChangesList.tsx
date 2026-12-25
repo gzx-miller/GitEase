@@ -7,6 +7,7 @@ import {
   SPARKLE_ICON,
   UNDO_ICON
 } from '../actionIcons';
+import { isPrimaryModifier } from '../shortcuts';
 import { FileTypeIcon } from '../fileIcons';
 import type { GitChange, RepoSnapshot } from '../../../src/git/types';
 import type { T } from '../i18n';
@@ -338,8 +339,46 @@ export function ChangesList({
       .map((item) => (relative ? item.relativePath : item.path))
       .join('\n');
 
+  const handleListKeyDown = (
+    event: ReactKeyboardEvent<HTMLDivElement>
+  ): void => {
+    if (event.altKey || !isPrimaryModifier(event)) {
+      return;
+    }
+    const target = event.target as HTMLElement;
+    if (target.closest('input, textarea, select, [contenteditable="true"]')) {
+      return;
+    }
+    const row = target.closest<HTMLElement>('.change-row');
+    if (!row) {
+      return;
+    }
+    const group = groups.find((item) => item.key === row.dataset.groupKey);
+    if (!group) {
+      return;
+    }
+    if (event.key.toLowerCase() === 'a') {
+      event.preventDefault();
+      setSelection({
+        groupKey: group.key,
+        anchor: 0,
+        paths: group.items.map((item) => item.relativePath)
+      });
+      return;
+    }
+    if (event.key.toLowerCase() === 'c' && selection?.groupKey === group.key) {
+      const selected = group.items.filter((item) =>
+        selection.paths.includes(item.relativePath)
+      );
+      if (selected.length > 0) {
+        event.preventDefault();
+        onCopy(selected.map((item) => item.relativePath).join('\n'));
+      }
+    }
+  };
+
   return (
-    <div className="changes-list" ref={listRef}>
+    <div className="changes-list" ref={listRef} onKeyDown={handleListKeyDown}>
       <div className="commit-box">
         <input
           type="text"
@@ -492,6 +531,7 @@ export function ChangesList({
               <div
                 key={`${group.key}:${change.relativePath}`}
                 data-row-key={`${group.key}:${change.relativePath}`}
+                data-group-key={group.key}
                 className={`change-row ${selected ? 'is-selected' : ''} ${
                   status === 'D' ? 'is-deleted' : ''
                 }`}

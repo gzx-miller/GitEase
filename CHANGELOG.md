@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.51.0] - 2026-12-25
+
+### Added
+
+- Platform-aware list shortcuts: `Ctrl+A` on Windows/Linux or `Cmd+A` on macOS selects all files in the focused changes group, all files in the stash picker, and all stashes during batch selection. `Ctrl+C` / `Cmd+C` copies the selected file paths.
+
 ## [0.50.9] - 2026-12-25
 
 ### Added

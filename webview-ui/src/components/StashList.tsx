@@ -15,6 +15,7 @@ import type { T } from '../i18n';
 import { TRASH_ICON } from '../actionIcons';
 import { useMenuKeyboard } from '../hooks/useMenuKeyboard';
 import { useDismissOnBlur } from '../hooks/useDismissOnBlur';
+import { isPrimaryModifier } from '../shortcuts';
 import { StashCard } from './StashCard';
 
 interface Props {
@@ -273,6 +274,19 @@ export function StashList({
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
     const target = event.target as HTMLElement;
+    if (target.closest('input[type="text"], textarea, select, [contenteditable="true"]')) {
+      return;
+    }
+    if (
+      multiMode &&
+      !event.altKey &&
+      isPrimaryModifier(event) &&
+      event.key.toLowerCase() === 'a'
+    ) {
+      event.preventDefault();
+      setCheckedShas(new Set(snapshot.stashes.map((stash) => stash.sha)));
+      return;
+    }
     if (target.closest('input, textarea, select')) {
       return;
     }

@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { CLOSE_ICON } from '../actionIcons';
 import type { BranchRef, ResetMode } from '../../../src/git/types';
 import { formatRelative, shortSha, type T } from '../i18n';
 import { FileTypeIcon } from '../fileIcons';
+import { isPrimaryModifier } from '../shortcuts';
 import type { AppState, DialogState } from '../state';
 import { FilterSelect } from './FilterSelect';
 
@@ -281,6 +283,21 @@ export function ConfirmDialog({
         ? []
         : stashChanges.map((change) => change.relativePath)
     );
+  };
+
+  const handleStashFilesKeyDown = (
+    event: ReactKeyboardEvent<HTMLDivElement>
+  ): void => {
+    if (
+      event.altKey ||
+      !isPrimaryModifier(event) ||
+      event.key.toLowerCase() !== 'a' ||
+      stashChanges.length === 0
+    ) {
+      return;
+    }
+    event.preventDefault();
+    setStashPaths(stashChanges.map((change) => change.relativePath));
   };
 
   const submit = (): void => {
@@ -765,7 +782,10 @@ export function ConfirmDialog({
                     {allStashSelected ? t('Deselect all') : t('Select all')}
                   </button>
                 </div>
-                <div className="stash-file-picker">
+                <div
+                  className="stash-file-picker"
+                  onKeyDown={handleStashFilesKeyDown}
+                >
                   {stashChanges.length === 0 && (
                     <div className="commit-file-hint">{t('No changes')}</div>
                   )}
