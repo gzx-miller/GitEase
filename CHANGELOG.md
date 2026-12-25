@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.50.4] - 2026-12-25
+
+### Added
+
+- File-type icons now appear beside every file name across the extension: commit file lists, stash file lists, merge request preview file lists, the stash file picker and merge conflict file chips. Unknown types fall back to a generic document icon.
+
 ## [0.50.3] - 2026-12-25
 
 ### Changed

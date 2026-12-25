@@ -505,7 +505,7 @@ export function ChangesList({
                     handleRowClick(event, group, change, index)
                   }
                 >
-                  <span className="change-file-icon" aria-hidden="true">
+                  <span className="file-type-icon" aria-hidden="true">
                     <FileTypeIcon path={change.relativePath} />
                   </span>
                   <span className="change-name">{name}</span>

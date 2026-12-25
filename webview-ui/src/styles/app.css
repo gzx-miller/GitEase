@@ -1247,14 +1247,17 @@ body.is-resizing * {
   text-align: left;
 }
 
-.change-file-icon {
+.file-type-icon {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
   color: var(--muted);
 }
 
-.change-file-icon svg {
+.file-type-icon svg {
   width: 16px;
   height: 16px;
   display: block;
@@ -3266,12 +3269,30 @@ body.is-resizing * {
   overflow-y: auto;
 }
 
-.merge-conflict-files code {
-  font-size: 11px;
-  color: var(--danger);
+.merge-conflict-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 1px 5px 1px 3px;
   border: 1px solid var(--danger-soft);
   border-radius: 4px;
-  padding: 0 4px;
+  color: var(--danger);
+}
+
+.merge-conflict-file code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: inherit;
+}
+
+.merge-conflict-file .file-type-icon,
+.merge-conflict-file .file-type-icon svg {
+  width: 14px;
+  height: 14px;
 }
 
 .merge-commit-list {

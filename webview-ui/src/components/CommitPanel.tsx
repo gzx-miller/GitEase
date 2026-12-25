@@ -15,6 +15,7 @@ import type {
   TagRef
 } from '../../../src/git/types';
 import { formatAbsolute, formatRelative, type T } from '../i18n';
+import { FileTypeIcon } from '../fileIcons';
 import {
   branchDisplayName,
   currentHead,
@@ -475,6 +476,9 @@ export function CommitPanel({
                           className={`commit-file-status status-${status.toLowerCase()}`}
                         >
                           {status}
+                        </span>
+                        <span className="file-type-icon" aria-hidden="true">
+                          <FileTypeIcon path={file.path} />
                         </span>
                         <span className="commit-file-path">
                           {file.oldPath

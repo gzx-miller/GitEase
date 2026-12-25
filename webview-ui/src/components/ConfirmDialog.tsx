@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { CLOSE_ICON } from '../actionIcons';
 import type { BranchRef, ResetMode } from '../../../src/git/types';
 import { formatRelative, shortSha, type T } from '../i18n';
+import { FileTypeIcon } from '../fileIcons';
 import type { AppState, DialogState } from '../state';
 import { FilterSelect } from './FilterSelect';
 
@@ -784,6 +785,9 @@ export function ConfirmDialog({
                           )
                         }
                       />
+                      <span className="file-type-icon" aria-hidden="true">
+                        <FileTypeIcon path={change.relativePath} />
+                      </span>
                       <span className="stash-file-name">
                         {change.relativePath}
                       </span>

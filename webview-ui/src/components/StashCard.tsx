@@ -2,6 +2,7 @@ import { CHEVRON_RIGHT_ICON } from '../actionIcons';
 import type { MouseEvent } from 'react';
 import type { CommitFile, StashRef } from '../../../src/git/types';
 import { formatAbsolute, formatRelative, shortSha, type T } from '../i18n';
+import { FileTypeIcon } from '../fileIcons';
 import type { CommitFilesState } from '../state';
 import { useHoverDetail } from '../hooks/useHoverDetail';
 import { HoverCard } from './HoverCard';
@@ -167,6 +168,9 @@ export function StashCard({
                   className={`commit-file-status status-${status.toLowerCase()}`}
                 >
                   {status}
+                </span>
+                <span className="file-type-icon" aria-hidden="true">
+                  <FileTypeIcon path={file.path} />
                 </span>
                 <span className="commit-file-path">
                   {file.oldPath

@@ -7,6 +7,7 @@ import type {
   ProjectMember
 } from '../../../src/git/types';
 import type { T } from '../i18n';
+import { FileTypeIcon } from '../fileIcons';
 import type { AppState, ProjectMembersState } from '../state';
 import { useDismissOnBlur } from '../hooks/useDismissOnBlur';
 import { CommitDiffList } from './CommitDiffList';
@@ -404,7 +405,12 @@ export function MergeRequestDialog({
                     preview.conflictFiles.length > 0 && (
                       <div className="merge-conflict-files">
                         {preview.conflictFiles.map((file) => (
-                          <code key={file}>{file}</code>
+                          <span className="merge-conflict-file" key={file}>
+                            <span className="file-type-icon" aria-hidden="true">
+                              <FileTypeIcon path={file} />
+                            </span>
+                            <code>{file}</code>
+                          </span>
                         ))}
                       </div>
                     )}

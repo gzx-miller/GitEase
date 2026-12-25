@@ -5,6 +5,7 @@ import type {
   MergePreviewFile
 } from '../../../src/git/types';
 import { formatRelative, type T } from '../i18n';
+import { FileTypeIcon } from '../fileIcons';
 
 interface Props {
   commits: MergePreviewCommit[];
@@ -113,6 +114,9 @@ export function CommitDiffList({
                         className={`commit-file-status status-${status.toLowerCase()}`}
                       >
                         {status}
+                      </span>
+                      <span className="file-type-icon" aria-hidden="true">
+                        <FileTypeIcon path={file.path} />
                       </span>
                       <span className="commit-file-path">
                         {file.oldPath
