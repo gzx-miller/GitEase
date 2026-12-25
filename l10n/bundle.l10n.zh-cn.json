@@ -109,6 +109,7 @@
   "Delete branch": "删除",
   "Delete which branch?": "要删除哪个分支？",
   "Select a branch to delete": "请选择要删除的分支",
+  "Branch": "分支",
   "Local branch": "本地分支",
   "Remote branch": "远端分支",
   "Create tag": "创建标签",

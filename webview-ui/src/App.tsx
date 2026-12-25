@@ -900,7 +900,9 @@ export function App() {
       return;
     }
     let selection = state.dialog?.selection ?? state.selection;
-    if (
+    if (actionType === 'deleteBranch' && options.name) {
+      selection = { kind: 'branches', refs: [options.name] };
+    } else if (
       actionType === 'deleteBranch' &&
       options.deleteTarget &&
       selection.kind === 'branches'

@@ -3,6 +3,7 @@ import { CLOSE_ICON } from '../actionIcons';
 import type { BranchRef, ResetMode } from '../../../src/git/types';
 import { formatRelative, shortSha, type T } from '../i18n';
 import type { AppState, DialogState } from '../state';
+import { FilterSelect } from './FilterSelect';
 
 type TargetMode = 'ref' | 'tag' | 'back' | 'reflog';
 
@@ -46,7 +47,8 @@ export function ConfirmDialog({
   const [forceDelete, setForceDelete] = useState(Boolean(dialog.options.forceDelete));
   const [annotated, setAnnotated] = useState(Boolean(dialog.options.annotated));
   const [tagMessage, setTagMessage] = useState(dialog.options.tagMessage ?? '');
-  const [deleteTarget, setDeleteTarget] = useState<'local' | 'remote' | ''>('');
+  const [deleteTarget, setDeleteTarget] = useState<'local' | 'remote'>('local');
+  const [deleteBranchName, setDeleteBranchName] = useState('');
   const [stashMessage, setStashMessage] = useState('');
   const [stashPaths, setStashPaths] = useState<string[]>([]);
   const [targetMode, setTargetMode] = useState<TargetMode>('ref');
@@ -82,7 +84,8 @@ export function ConfirmDialog({
     setForceDelete(Boolean(dialog.options.forceDelete));
     setAnnotated(Boolean(dialog.options.annotated));
     setTagMessage(dialog.options.tagMessage ?? '');
-    setDeleteTarget('');
+    setDeleteTarget('local');
+    setDeleteBranchName('');
     const initialTarget = dialog.options.target ?? '';
     const tags = (app.snapshot?.tags ?? []).map((tag) => tag.name);
     const isTag = tags.includes(initialTarget);
@@ -127,9 +130,6 @@ export function ConfirmDialog({
           .filter((branch): branch is BranchRef => Boolean(branch))
       : [];
   const localBranch = selectedBranches.find((branch) => branch.kind === 'local');
-  const remoteBranch = selectedBranches.find(
-    (branch) => branch.kind === 'remote'
-  );
   let nameError = '';
   if (
     ['create', 'rename', 'tag'].includes(dialog.kind) &&
@@ -194,12 +194,25 @@ export function ConfirmDialog({
   const allStashSelected =
     stashChanges.length > 0 &&
     selectedStashPaths.length === stashChanges.length;
+  const deleteBranch = (app.snapshot?.branches ?? []).find(
+    (branch) => branch.fullName === deleteBranchName
+  );
+  const deleteBranchOptions = (app.snapshot?.branches ?? [])
+    .filter((branch) =>
+      deleteTarget === 'local'
+        ? branch.kind === 'local' && !branch.head
+        : branch.kind === 'remote' && Boolean(branch.remote)
+    )
+    .map((branch) => ({ value: branch.fullName, label: branch.name }));
+  const deleteRemoteName = deleteBranch
+    ? deleteBranch.remoteBranch ?? deleteBranch.name.replace(/^[^/]+\//, '')
+    : '';
   const canSubmit =
     nameError.length === 0 &&
     targetError.length === 0 &&
     revisionError.length === 0 &&
     !submitting &&
-    (dialog.kind !== 'delete' || deleteTarget !== '') &&
+    (dialog.kind !== 'delete' || Boolean(deleteBranch)) &&
     (dialog.kind !== 'stashCreate' || selectedStashPaths.length > 0);
   const actionState =
     app.states.find((item) => item.type === dialog.actionType) ??
@@ -209,32 +222,29 @@ export function ConfirmDialog({
       .replace(/<name>/g, trimmed || '<name>')
       .replace(/<new-name>/g, trimmed || '<new-name>')
       .replace(/<tag>/g, trimmed || '<tag>');
-  const remoteBranchName = remoteBranch
-    ? remoteBranch.remoteBranch ?? remoteBranch.name.replace(/^[^/]+\//, '')
-    : '';
   const targetSummary =
     dialog.kind === 'delete'
-      ? deleteTarget === 'local' && localBranch
-        ? t('Delete local branch {0}', localBranch.name)
-        : deleteTarget === 'remote' && remoteBranch
-          ? t(
+      ? deleteBranch
+        ? deleteBranch.kind === 'local'
+          ? t('Delete local branch {0}', deleteBranch.name)
+          : t(
               'Delete {0} from {1} (remote)',
-              remoteBranch.name,
-              remoteBranch.remote ?? 'origin'
+              deleteBranch.name,
+              deleteBranch.remote ?? 'origin'
             )
-          : t('Select a branch to delete')
+        : t('Select a branch to delete')
       : actionState
         ? fillPlaceholders(actionState.summary)
         : undefined;
   const previewCommands =
     dialog.kind === 'delete'
-      ? deleteTarget === 'local' && localBranch
-        ? [`git branch -${forceDelete ? 'D' : 'd'} ${localBranch.name}`]
-        : deleteTarget === 'remote' && remoteBranch
-          ? [
-              `git push ${remoteBranch.remote ?? 'origin'} --delete ${remoteBranchName}`
+      ? deleteBranch
+        ? deleteBranch.kind === 'local'
+          ? [`git branch -${forceDelete ? 'D' : 'd'} ${deleteBranch.name}`]
+          : [
+              `git push ${deleteBranch.remote ?? 'origin'} --delete ${deleteRemoteName}`
             ]
-          : []
+        : []
       : dialog.kind === 'create' && explicitTarget
         ? [`git switch -c ${trimmed || '<name>'} ${explicitTarget}`]
         : dialog.kind === 'reset' && explicitTarget
@@ -294,7 +304,8 @@ export function ConfirmDialog({
     if (dialog.kind === 'delete') {
       onSubmitOptions({
         forceDelete,
-        deleteTarget: deleteTarget || undefined
+        deleteTarget,
+        name: deleteBranchName
       });
       return;
     }
@@ -678,37 +689,44 @@ export function ConfirmDialog({
             {dialog.kind === 'delete' && (
               <>
                 <div className="field">
-                  <span>{t('Delete which branch?')}</span>
-                  {localBranch && (
+                  <span>{t('Target')}</span>
+                  <div className="radio-row">
                     <label className="radio-line">
                       <input
                         type="radio"
                         name="delete-target"
                         checked={deleteTarget === 'local'}
-                        disabled={Boolean(localBranch.head)}
-                        onChange={() => setDeleteTarget('local')}
+                        onChange={() => {
+                          setDeleteTarget('local');
+                          setDeleteBranchName('');
+                        }}
                       />
-                      <span>
-                        {t('Local branch')}: {localBranch.name}
-                        {localBranch.head
-                          ? ` · ${t('Cannot delete the current branch')}`
-                          : ''}
-                      </span>
+                      <span>{t('Local branch')}</span>
                     </label>
-                  )}
-                  {remoteBranch && (
                     <label className="radio-line">
                       <input
                         type="radio"
                         name="delete-target"
                         checked={deleteTarget === 'remote'}
-                        onChange={() => setDeleteTarget('remote')}
+                        onChange={() => {
+                          setDeleteTarget('remote');
+                          setDeleteBranchName('');
+                        }}
                       />
-                      <span>
-                        {t('Remote branch')}: {remoteBranch.name}
-                      </span>
+                      <span>{t('Remote branch')}</span>
                     </label>
-                  )}
+                  </div>
+                </div>
+                <div className="field">
+                  <span>{t('Branch')}</span>
+                  <FilterSelect
+                    value={deleteBranchName}
+                    options={deleteBranchOptions}
+                    placeholder={t('Select branch')}
+                    ariaLabel={t('Select branch')}
+                    t={t}
+                    onChange={setDeleteBranchName}
+                  />
                 </div>
                 {deleteTarget === 'local' && (
                   <label className="check-line">

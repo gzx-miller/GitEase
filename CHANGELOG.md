@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.50.0] - 2026-12-23
+
+### Changed
+
+- Delete branch dialog: pick Local or Remote (Local selected by default) and choose the branch from a searchable dropdown. Delete stays disabled until a branch is selected, and the current local branch is excluded from the list.
+
 ## [0.49.2] - 2026-12-23
 
 ### Fixed

@@ -1777,6 +1777,13 @@ body.is-resizing * {
   margin-top: 2px;
 }
 
+.radio-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
 .check-line.is-disabled {
   opacity: 0.5;
   cursor: default;
