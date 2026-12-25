@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file.
 ### Changed
 
 - Delete branch dialog: pick Local or Remote (Local selected by default) and choose the branch from a searchable dropdown. Delete stays disabled until a branch is selected, and the current local branch is excluded from the list.
+- Renamed the extension package from `git-branch-map` to `gitease`. The VSIX is now `gitease-<version>.vsix` and the extension ID is `gzx-miller.gitease`.
 
 ## [0.49.2] - 2026-12-23
 

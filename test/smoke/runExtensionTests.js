@@ -1,7 +1,7 @@
 const vscode = require('vscode');
 
 exports.run = async function run() {
-  const extension = vscode.extensions.getExtension('git-branch-map.git-branch-map');
+  const extension = vscode.extensions.getExtension('gzx-miller.gitease');
   if (!extension) {
     throw new Error('GitEase extension was not found in the development host.');
   }
