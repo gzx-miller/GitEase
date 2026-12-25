@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.51.1] - 2026-12-25
+
+### Fixed
+
+- The activity bar changed-file badge now syncs whenever the GitEase view becomes visible and on every init/state push, so it stays aligned with the "Current Changes" count instead of showing a stale value.
+
 ## [0.51.0] - 2026-12-25
 
 ### Added

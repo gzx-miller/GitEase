@@ -219,6 +219,7 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     view.onDidChangeVisibility(
       () => {
         if (view.visible) {
+          this.updateBadge();
           if (
             this.snapshot &&
             Date.now() - this.lastScanAt > COMMIT_STALE_MS &&
@@ -584,6 +585,7 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
   }
 
   private sendInit(error?: string): void {
+    this.updateBadge();
     this.post({
       type: 'init',
       snapshot: this.snapshot ?? null,
@@ -602,6 +604,7 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     if (!this.snapshot) {
       return;
     }
+    this.updateBadge();
     this.post({
       type: 'state',
       snapshot: this.snapshot,
