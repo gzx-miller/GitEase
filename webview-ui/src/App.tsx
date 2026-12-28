@@ -685,8 +685,32 @@ export function App() {
 
   const handleCommitContextAction = (
     sha: string,
-    action: 'cherryPick' | 'createTag'
+    action: 'cherryPick' | 'createTag' | 'reset'
   ): void => {
+    if (action === 'reset') {
+      const head = state.snapshot?.branches.find(
+        (branch) => branch.kind === 'local' && branch.head
+      );
+      if (!head) {
+        return;
+      }
+      const branchSelection: Selection = {
+        kind: 'branches',
+        refs: [head.fullName]
+      };
+      dispatch({ type: 'select', selection: branchSelection });
+      requestStates(branchSelection);
+      dispatch({
+        type: 'dialog',
+        dialog: {
+          kind: 'reset',
+          actionType: 'reset',
+          options: { target: sha },
+          selection: branchSelection
+        }
+      });
+      return;
+    }
     const selection: Selection = { kind: 'commits', shas: [sha] };
     dispatch({ type: 'select', selection });
     requestStates(selection);

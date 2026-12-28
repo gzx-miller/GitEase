@@ -44,7 +44,10 @@ interface Props {
   onRequestCommitContainment: (hash: string, refs: string[]) => void;
   onSelectTag: (tag: TagRef) => void;
   onCopy: (text: string) => void;
-  onContextAction: (sha: string, action: 'cherryPick' | 'createTag') => void;
+  onContextAction: (
+    sha: string,
+    action: 'cherryPick' | 'createTag' | 'reset'
+  ) => void;
   onRevertCommit: (sha: string) => void;
   onRevertCommitFile: (sha: string, file: CommitFile) => void;
 }
@@ -533,6 +536,16 @@ export function CommitPanel({
             }}
           >
             {t('Cherry-pick')}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              onContextAction(menu.sha, 'reset');
+              setMenu(null);
+            }}
+          >
+            {t('Reset')}
           </button>
           <button
             type="button"

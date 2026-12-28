@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.54.0] - 2026-12-25
+
+### Added
+
+- The commit context menu now includes Reset, which opens the reset dialog with the selected commit prefilled as the target.
+
 ## [0.53.1] - 2026-12-25
 
 ### Changed
