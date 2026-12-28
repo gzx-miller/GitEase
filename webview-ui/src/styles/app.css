@@ -320,6 +320,37 @@ body.is-resizing * {
   gap: 8px;
 }
 
+.accordion-head-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.accordion-head.action-start .accordion-head-left {
+  flex: 0 1 auto;
+}
+
+.accordion-inline {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 0 0 auto;
+}
+
+.accordion-sync-chip {
+  gap: 4px;
+  padding: 1px 7px;
+  font-size: 11px;
+}
+
+.accordion-sync-chip svg {
+  width: 13px;
+  height: 13px;
+}
+
 .accordion-toggle {
   display: flex;
   align-items: center;
@@ -331,6 +362,7 @@ body.is-resizing * {
   font-weight: 600;
   color: var(--fg);
   min-width: 0;
+  flex: 0 1 auto;
 }
 
 .accordion-caret {

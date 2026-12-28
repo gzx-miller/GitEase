@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.53.0] - 2026-12-25
+
+### Added
+
+- The Current changes section header now shows a compact push, pull, or sync chip with ahead/behind counts next to the title. Clicking it prepares the matching operation for the current branch, even while the section is collapsed.
+
 ## [0.52.1] - 2026-12-25
 
 ### Fixed

@@ -14,9 +14,12 @@ import type {
 import type { ToWebviewMessage } from '../../src/view/messages';
 import {
   ACTION_ICONS,
+  PULL_ICON,
+  PUSH_ICON,
   PLUS_ICON,
   REFRESH_ICON,
   STAGE_ALL_ICON,
+  SYNC_ICON,
   TRASH_ICON,
   UNDO_COMMIT_ICON
 } from './actionIcons';
@@ -408,6 +411,15 @@ export function App() {
   }, [state.snapshot]);
 
   const head = currentHead(state.snapshot);
+  const headerAhead = head?.upstream ? head.ahead ?? 0 : 0;
+  const headerBehind = head?.upstream ? head.behind ?? 0 : 0;
+  const headerCanPush = headerAhead > 0;
+  const headerCanPull = headerBehind > 0;
+  const headerCanSync = headerCanPush && headerCanPull;
+  const headerSyncDisabled =
+    state.busy ||
+    state.preparing ||
+    (state.snapshot?.operationState.kind ?? 'none') !== 'none';
   const branchSelection = useMemo(
     () => resolveSelection(state.snapshot, state.picks, state.direction),
     [state.snapshot, state.picks, state.direction]
@@ -578,6 +590,20 @@ export function App() {
       {},
       { kind: 'branches', refs: [head.fullName] }
     );
+  };
+
+  const handleHeaderPush = (): void => {
+    if (!head?.upstream) {
+      return;
+    }
+    requestPrepare('push', {}, { kind: 'branches', refs: [head.fullName] });
+  };
+
+  const handleHeaderPull = (): void => {
+    if (!head?.upstream) {
+      return;
+    }
+    requestPrepare('pull', {}, { kind: 'branches', refs: [head.fullName] });
   };
 
   const requestPrepare = (
@@ -1122,6 +1148,56 @@ export function App() {
 
   const snapshot = state.snapshot;
 
+  const changesSyncIndicator =
+    head?.upstream && (headerCanPush || headerCanPull) ? (
+      headerCanSync ? (
+        <button
+          type="button"
+          className="sync-button accordion-sync-chip"
+          title={t(
+            '↓{0} ↑{1} · pull then push',
+            headerBehind,
+            headerAhead
+          )}
+          aria-label={t(
+            '↓{0} ↑{1} · pull then push',
+            headerBehind,
+            headerAhead
+          )}
+          disabled={headerSyncDisabled}
+          onClick={handleSync}
+        >
+          <span className="sync-icon">{SYNC_ICON}</span>
+          <span className="sync-behind">↓{headerBehind}</span>
+          <span className="sync-ahead">↑{headerAhead}</span>
+        </button>
+      ) : headerCanPush ? (
+        <button
+          type="button"
+          className="sync-button accordion-sync-chip"
+          title={t('Push')}
+          aria-label={t('Push')}
+          disabled={headerSyncDisabled}
+          onClick={handleHeaderPush}
+        >
+          <span className="sync-icon">{PUSH_ICON}</span>
+          <span className="sync-ahead">↑{headerAhead}</span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="sync-button accordion-sync-chip"
+          title={t('Pull')}
+          aria-label={t('Pull')}
+          disabled={headerSyncDisabled}
+          onClick={handleHeaderPull}
+        >
+          <span className="sync-icon">{PULL_ICON}</span>
+          <span className="sync-behind">↓{headerBehind}</span>
+        </button>
+      )
+    ) : undefined;
+
   return (
     <div className="app">
       {state.failure && (
@@ -1221,6 +1297,7 @@ export function App() {
           id="changes"
           label={t('Current changes')}
           badge={snapshot.changes.length}
+          inline={changesSyncIndicator}
           open={state.sections.changes}
           onToggle={() => {
             const willOpen = !state.sections.changes;

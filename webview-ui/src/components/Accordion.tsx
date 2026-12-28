@@ -17,6 +17,7 @@ interface Props {
   onToggle: () => void;
   badge?: number;
   action?: ReactNode;
+  inline?: ReactNode;
   actionAlign?: 'start' | 'end';
   progress?: boolean;
   progressLabel?: string;
@@ -93,6 +94,7 @@ export function Accordion({
   onToggle,
   badge,
   action,
+  inline,
   actionAlign = 'end',
   progress,
   progressLabel,
@@ -222,27 +224,30 @@ export function Accordion({
           onToggle();
         }}
       >
-        <button
-          type="button"
-          className="accordion-toggle"
-          aria-expanded={open}
-          onClick={onToggle}
-          onKeyDown={(event) => {
-            if (event.key === 'ArrowLeft' && open) {
-              event.preventDefault();
-              onToggle();
-            } else if (event.key === 'ArrowRight' && !open) {
-              event.preventDefault();
-              onToggle();
-            }
-          }}
-        >
-          <span className="accordion-caret" aria-hidden="true">
-            {open ? '▾' : '▸'}
-          </span>
-          <span className="accordion-label">{label}</span>
-          {badge !== undefined && <span className="count-chip">{badge}</span>}
-        </button>
+        <div className="accordion-head-left">
+          <button
+            type="button"
+            className="accordion-toggle"
+            aria-expanded={open}
+            onClick={onToggle}
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowLeft' && open) {
+                event.preventDefault();
+                onToggle();
+              } else if (event.key === 'ArrowRight' && !open) {
+                event.preventDefault();
+                onToggle();
+              }
+            }}
+          >
+            <span className="accordion-caret" aria-hidden="true">
+              {open ? '▾' : '▸'}
+            </span>
+            <span className="accordion-label">{label}</span>
+            {badge !== undefined && <span className="count-chip">{badge}</span>}
+          </button>
+          {inline && <div className="accordion-inline">{inline}</div>}
+        </div>
         {action && <div className="accordion-action">{action}</div>}
       </div>
       {progress && (

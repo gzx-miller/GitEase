@@ -158,14 +158,14 @@ export const SYNC_ICON = glyph(
   </>
 );
 
-const PULL_ICON = glyph(
+export const PULL_ICON = glyph(
   <>
     <path d="M8 3v9" />
     <path d="M4.5 8.5 8 12l3.5-3.5" />
   </>
 );
 
-const PUSH_ICON = glyph(
+export const PUSH_ICON = glyph(
   <>
     <path d="M8 13V4" />
     <path d="M4.5 7.5 8 4l3.5 3.5" />
