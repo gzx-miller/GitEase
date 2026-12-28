@@ -394,6 +394,7 @@
   "Failed to approve the merge request.": "Failed to approve the merge request.",
   "Failed to merge the merge request.": "Failed to merge the merge request.",
   "The source or target branch is not available locally. Fetch it first.": "The source or target branch is not available locally. Fetch it first.",
+  "The merged commit was not found. Fetch the target branch and try again.": "The merged commit was not found. Fetch the target branch and try again.",
   "Select a local branch and a target branch first": "Select a local branch and a target branch first",
   "Select a local branch and a target branch first.": "Select a local branch and a target branch first.",
   "The source and target branches must be different": "The source and target branches must be different",

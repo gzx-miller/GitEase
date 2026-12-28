@@ -38,6 +38,7 @@ import type {
   BranchRef,
   Config,
   GitChange,
+  MergePreview,
   MergeRequestDraft,
   OperationKind,
   RepoInfo,
@@ -479,7 +480,8 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
             message.requestId,
             message.id,
             message.source,
-            message.target
+            message.target,
+            message.state
           );
           return;
         case 'approveMergeRequest':
@@ -2278,7 +2280,8 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     requestId: number,
     id: string,
     source: string,
-    target: string
+    target: string,
+    state?: string
   ): Promise<void> {
     const fail = (error: string): void => {
       this.post({
@@ -2293,6 +2296,15 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     };
     if (!this.service) {
       fail(this.translate('No Git remote is configured.'));
+      return;
+    }
+    if (state === 'merged') {
+      const preview = await this.buildMergedPreview(id, target);
+      if ('error' in preview) {
+        fail(preview.error);
+        return;
+      }
+      this.post({ type: 'mergeRequestDiff', requestId, id, ...preview });
       return;
     }
     const sourceRef = await this.resolveLocalRef(source);
@@ -2316,6 +2328,137 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
         )
       );
     }
+  }
+
+  private async buildMergedPreview(
+    id: string,
+    target: string
+  ): Promise<MergePreview | { error: string }> {
+    if (!this.service) {
+      return { error: this.translate('No Git remote is configured.') };
+    }
+    const missing = this.translate(
+      'The merged commit was not found. Fetch the target branch and try again.'
+    );
+    const sha = await this.findMergedCommit(id, target);
+    if (!sha) {
+      return { error: missing };
+    }
+    const info = await this.service.run([
+      'show',
+      '-s',
+      '--format=%H%x00%h%x00%an%x00%ae%x00%at%x00%s',
+      sha
+    ]);
+    if (info.exitCode !== 0) {
+      return { error: missing };
+    }
+    const [fullSha, shortSha, author, email, at, subject] = info.stdout
+      .replace(/\n$/, '')
+      .split('\u0000');
+    const hash = fullSha || sha;
+    const files = (await this.scanner?.getCommitFiles(hash)) ?? [];
+    return {
+      commits: [
+        {
+          sha: hash,
+          shortSha: shortSha || hash.slice(0, 7),
+          author: author ?? '',
+          email: email ?? '',
+          date: Number.parseInt(at ?? '0', 10) || 0,
+          subject: subject ?? '',
+          files: files.map((file) => ({
+            ...file,
+            additions: file.additions ?? 0,
+            deletions: file.deletions ?? 0
+          }))
+        }
+      ],
+      conflict: 'clean',
+      conflictFiles: []
+    };
+  }
+
+  private async findMergedCommit(
+    id: string,
+    target: string
+  ): Promise<string | undefined> {
+    if (!this.service) {
+      return undefined;
+    }
+    const search = async (ref: string): Promise<string | undefined> => {
+      const result = await this.service!.run([
+        'log',
+        ref,
+        '-i',
+        '--fixed-strings',
+        '--grep',
+        `(#${id})`,
+        '--grep',
+        `Merge pull request #${id}`,
+        '--grep',
+        `!${id}`,
+        '--format=%H',
+        '-n',
+        '20'
+      ]);
+      if (result.exitCode !== 0) {
+        return undefined;
+      }
+      const reference = new RegExp(`[#!]${id}(?!\\d)`);
+      for (const sha of result.stdout
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)) {
+        const body = await this.service!.run(['log', '-1', '--format=%B', sha]);
+        if (body.exitCode === 0 && reference.test(body.stdout)) {
+          return sha;
+        }
+      }
+      return undefined;
+    };
+
+    const localRef = await this.resolveLocalRef(target);
+    if (localRef) {
+      const found = await search(localRef);
+      if (found) {
+        return found;
+      }
+    }
+    const remoteNames = this.snapshot?.remotes ?? [];
+    let remote = remoteNames.includes('origin') ? 'origin' : remoteNames[0];
+    const localTarget = this.snapshot?.branches.find(
+      (branch) => branch.kind === 'local' && branch.name === target
+    );
+    if (localTarget?.upstream) {
+      const upstreamRemote = remoteNames.find((name) =>
+        localTarget.upstream?.startsWith(`${name}/`)
+      );
+      if (upstreamRemote) {
+        remote = upstreamRemote;
+      }
+    }
+    if (!remote) {
+      return undefined;
+    }
+    const explicitRemote = remoteNames.find((name) =>
+      target.startsWith(`${name}/`)
+    );
+    const branch = explicitRemote
+      ? target.slice(explicitRemote.length + 1)
+      : target;
+    const fetched = await this.service.run(['fetch', remote, branch]);
+    if (fetched.exitCode !== 0) {
+      return undefined;
+    }
+    const remoteRef = await this.resolveLocalRef(`${remote}/${branch}`);
+    if (remoteRef) {
+      const found = await search(remoteRef);
+      if (found) {
+        return found;
+      }
+    }
+    return search('FETCH_HEAD');
   }
 
   private async handleApproveMergeRequest(

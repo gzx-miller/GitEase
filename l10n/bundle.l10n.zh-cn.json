@@ -394,6 +394,7 @@
   "Failed to approve the merge request.": "准许合并请求失败。",
   "Failed to merge the merge request.": "合并请求合并失败。",
   "The source or target branch is not available locally. Fetch it first.": "源分支或目标分支在本地不可用，请先获取。",
+  "The merged commit was not found. Fetch the target branch and try again.": "未找到合并提交，请先获取目标分支后重试。",
   "Select a local branch and a target branch first": "请先选择一个本地分支和目标分支",
   "Select a local branch and a target branch first.": "请先选择一个本地分支和目标分支。",
   "The source and target branches must be different": "源分支和目标分支不能相同",

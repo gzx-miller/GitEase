@@ -344,6 +344,7 @@ export type FromWebviewMessage =
       id: string;
       source: string;
       target: string;
+      state?: string;
     }
   | { type: 'approveMergeRequest'; requestId: number; id: string }
   | {

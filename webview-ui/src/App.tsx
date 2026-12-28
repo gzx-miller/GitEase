@@ -1013,7 +1013,8 @@ export function App() {
       requestId,
       id: item.id,
       source: item.source,
-      target: item.target
+      target: item.target,
+      state: item.state
     });
   };
 

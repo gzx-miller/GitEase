@@ -216,7 +216,7 @@ export function MergeRequestsPanel({
         ) : (
           visible.map((item) => {
           const label = stateLabel(item);
-          const expandable = label !== 'merged';
+          const expandable = true;
           const expanded = expandable && state.expanded.includes(item.id);
           const diff = state.diffs[item.id];
           const approving = state.approving === item.id;

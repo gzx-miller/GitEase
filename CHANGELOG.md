@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.52.0] - 2026-12-25
+
+### Added
+
+- Merged merge requests can now be expanded to inspect the files changed at merge time. GitEase locates the merge or squash commit on the target branch (fetching the target branch when needed) and reuses the commit/file list UI, including per-file diffs.
+
 ## [0.51.4] - 2026-12-25
 
 ### Fixed
