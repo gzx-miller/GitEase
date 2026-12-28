@@ -1287,7 +1287,9 @@ export function App() {
 
           <ActionBar
             app={state}
-            states={state.branchStates.filter((item) => item.type !== 'sync')}
+            states={state.branchStates.filter(
+              (item) => item.type !== 'sync' && item.type !== 'checkout'
+            )}
             t={t}
             onAction={handleBranchAction}
           />

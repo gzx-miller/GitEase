@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.53.1] - 2026-12-25
+
+### Changed
+
+- Removed the redundant Checkout button from the Common action group, since the local and remote branch pickers already provide per-branch checkout buttons.
+
 ## [0.53.0] - 2026-12-25
 
 ### Added
