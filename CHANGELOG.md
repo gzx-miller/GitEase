@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.55.0] - 2026-12-28
+
+### Fixed
+
+- Diff editors opened from the commit history and the Current changes list now use the built-in Git extension's `git:` resources, so the cursor line shows the same blame commit information as the native Source Control diff.
+
 ## [0.54.0] - 2026-12-25
 
 ### Added

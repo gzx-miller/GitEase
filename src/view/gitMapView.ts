@@ -54,6 +54,14 @@ const PINNED_BRANCHES_KEY = 'gitBranchMap.pinnedBranches';
 const PINNED_MR_SOURCES_KEY = 'gitBranchMap.pinnedMergeRequestSources';
 const COMMIT_DIFF_SCHEME = 'git-branch-map-diff';
 
+interface BuiltinGitRepository {
+  toGitUri(uri: vscode.Uri, ref: string): vscode.Uri;
+}
+
+interface BuiltinGitApi {
+  getRepository(uri: vscode.Uri): BuiltinGitRepository | null;
+}
+
 function parseWatchBranches(value: string[] | string): string[] {
   const parts = Array.isArray(value) ? value : value.split(';');
   const seen = new Set<string>();
@@ -163,6 +171,7 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
   private pendingScan = false;
   private lastScanAt = 0;
   private gitDir: string | undefined;
+  private builtinGitApi: Promise<BuiltinGitApi | undefined> | undefined;
 
   static reveal(): void {
     void vscode.commands
@@ -1457,9 +1466,16 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
       this.notify('warn', this.translate('This action is not available.'));
       return;
     }
+    const root = this.activeRoot;
     const leftPath = oldPath ?? filePath;
-    const left = this.commitDiffUri(this.activeRoot, `${hash}^`, leftPath);
-    const right = this.commitDiffUri(this.activeRoot, hash, filePath);
+    const parent = await this.resolveParentCommit(root, hash);
+    const left =
+      parent && (await this.objectExists(root, parent, leftPath))
+        ? await this.gitDiffUri(root, parent, leftPath)
+        : this.commitDiffUri(root, 'EMPTY', leftPath);
+    const right = (await this.objectExists(root, hash, filePath))
+      ? await this.gitDiffUri(root, hash, filePath)
+      : this.commitDiffUri(root, 'EMPTY', filePath);
     const label = oldPath ? `${oldPath} → ${filePath}` : filePath;
     await this.applyDiffLanguage(
       left,
@@ -1540,13 +1556,17 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
       left = empty;
       right = vscode.Uri.file(path.resolve(root, filePath));
     } else if (staged) {
-      left = this.commitDiffUri(root, 'HEAD', oldRelative);
-      right = this.commitDiffUri(root, ':0', filePath);
+      left = (await this.objectExists(root, 'HEAD', oldRelative))
+        ? await this.gitDiffUri(root, 'HEAD', oldRelative)
+        : empty;
+      right = (await this.objectExists(root, '', filePath))
+        ? await this.gitDiffUri(root, '', filePath)
+        : empty;
     } else if (workTreeStatus === 'D') {
-      left = this.commitDiffUri(root, ':0', oldRelative);
+      left = await this.workTreeOriginalUri(root, oldRelative);
       right = empty;
     } else {
-      left = this.commitDiffUri(root, ':0', oldRelative);
+      left = await this.workTreeOriginalUri(root, oldRelative);
       right = vscode.Uri.file(path.resolve(root, filePath));
     }
     await this.applyDiffLanguage(
@@ -1579,6 +1599,94 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
       path: `/${relativePath}`,
       query: JSON.stringify({ root, ref, path: relativePath })
     });
+  }
+
+  private getBuiltinGitApi(): Promise<BuiltinGitApi | undefined> {
+    if (!this.builtinGitApi) {
+      // 内置 Git 扩展只对 file:/git: 文档提供行内 blame，因此优先复用它的
+      // git: URI；扩展缺失或被禁用时回退到自定义内容方案。
+      this.builtinGitApi = (async () => {
+        const extension = vscode.extensions.getExtension<{
+          getAPI?: (version: number) => BuiltinGitApi;
+        }>('vscode.git');
+        if (!extension) {
+          return undefined;
+        }
+        const exports = extension.isActive
+          ? extension.exports
+          : await extension.activate();
+        const api = exports?.getAPI?.(1);
+        return api && typeof api.getRepository === 'function'
+          ? api
+          : undefined;
+      })().then(
+        (api) => api,
+        () => undefined
+      );
+    }
+    return this.builtinGitApi;
+  }
+
+  private async gitDiffUri(
+    root: string,
+    ref: string,
+    relativePath: string
+  ): Promise<vscode.Uri> {
+    const api = await this.getBuiltinGitApi();
+    if (api) {
+      const fileUri = vscode.Uri.file(path.resolve(root, relativePath));
+      const repository = api.getRepository(fileUri);
+      if (repository) {
+        return repository.toGitUri(fileUri, ref);
+      }
+    }
+    return this.commitDiffUri(root, ref, relativePath);
+  }
+
+  private async workTreeOriginalUri(
+    root: string,
+    relativePath: string
+  ): Promise<vscode.Uri> {
+    // 内置 git: 的 ~ 表示“暂存区存在该文件时取暂存区内容，否则取 HEAD”，
+    // 与 VS Code 源代码管理的工作区对比保持一致。
+    if (
+      (await this.objectExists(root, 'HEAD', relativePath)) ||
+      (await this.objectExists(root, '', relativePath))
+    ) {
+      return this.gitDiffUri(root, '~', relativePath);
+    }
+    return this.commitDiffUri(root, 'EMPTY', relativePath);
+  }
+
+  private async objectExists(
+    root: string,
+    ref: string,
+    relativePath: string
+  ): Promise<boolean> {
+    try {
+      const service = this.service ?? new GitService(root);
+      const spec = ref === '' ? `:${relativePath}` : `${ref}:${relativePath}`;
+      const result = await service.run(['cat-file', '-e', spec]);
+      return result.exitCode === 0;
+    } catch {
+      return false;
+    }
+  }
+
+  private async resolveParentCommit(
+    root: string,
+    hash: string
+  ): Promise<string | undefined> {
+    try {
+      const service = this.service ?? new GitService(root);
+      const result = await service.run(['rev-parse', '--verify', `${hash}^`]);
+      const sha = result.stdout.trim();
+      return result.exitCode === 0 && /^[0-9a-f]{40}$/i.test(sha)
+        ? sha
+        : undefined;
+    } catch {
+      return undefined;
+    }
   }
 
   private async provideCommitDiffContent(uri: vscode.Uri): Promise<string> {
