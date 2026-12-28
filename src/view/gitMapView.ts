@@ -1560,7 +1560,7 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
         ? await this.gitDiffUri(root, 'HEAD', oldRelative)
         : empty;
       right = (await this.objectExists(root, '', filePath))
-        ? await this.gitDiffUri(root, '', filePath)
+        ? await this.gitDiffUri(root, '', filePath, ':0')
         : empty;
     } else if (workTreeStatus === 'D') {
       left = await this.workTreeOriginalUri(root, oldRelative);
@@ -1630,17 +1630,22 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
   private async gitDiffUri(
     root: string,
     ref: string,
-    relativePath: string
+    relativePath: string,
+    fallbackRef = ref
   ): Promise<vscode.Uri> {
     const api = await this.getBuiltinGitApi();
     if (api) {
       const fileUri = vscode.Uri.file(path.resolve(root, relativePath));
       const repository = api.getRepository(fileUri);
       if (repository) {
-        return repository.toGitUri(fileUri, ref);
+        try {
+          return repository.toGitUri(fileUri, ref);
+        } catch {
+          // 回退到自定义内容方案
+        }
       }
     }
-    return this.commitDiffUri(root, ref, relativePath);
+    return this.commitDiffUri(root, fallbackRef, relativePath);
   }
 
   private async workTreeOriginalUri(
@@ -1649,13 +1654,19 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
   ): Promise<vscode.Uri> {
     // 内置 git: 的 ~ 表示“暂存区存在该文件时取暂存区内容，否则取 HEAD”，
     // 与 VS Code 源代码管理的工作区对比保持一致。
-    if (
-      (await this.objectExists(root, 'HEAD', relativePath)) ||
-      (await this.objectExists(root, '', relativePath))
-    ) {
-      return this.gitDiffUri(root, '~', relativePath);
+    const inIndex = await this.objectExists(root, '', relativePath);
+    const inHead = inIndex
+      ? true
+      : await this.objectExists(root, 'HEAD', relativePath);
+    if (!inHead && !inIndex) {
+      return this.commitDiffUri(root, 'EMPTY', relativePath);
     }
-    return this.commitDiffUri(root, 'EMPTY', relativePath);
+    return this.gitDiffUri(
+      root,
+      '~',
+      relativePath,
+      inIndex ? ':0' : 'HEAD'
+    );
   }
 
   private async objectExists(
