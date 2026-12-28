@@ -531,6 +531,14 @@ export function App() {
   };
 
   const handleCheckoutLocal = (fullName: string): void => {
+    const keptRemote = state.picks.remote ?? upstreamName;
+    if (keptRemote) {
+      dispatch({
+        type: 'picks',
+        picks: { remote: keptRemote },
+        auto: false
+      });
+    }
     const selection: Selection = { kind: 'branches', refs: [fullName] };
     checkoutPendingRef.current = true;
     setCheckoutBranch(fullName);

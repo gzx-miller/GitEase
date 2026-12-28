@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.52.1] - 2026-12-25
+
+### Fixed
+
+- Checking out a local branch no longer changes a non-empty Remote branch picker. The visible remote selection is kept, so it can be merged into the newly checked-out local branch.
+
 ## [0.52.0] - 2026-12-25
 
 ### Added
