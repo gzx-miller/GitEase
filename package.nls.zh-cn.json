@@ -3,7 +3,7 @@
   "description": "易学易用的 Git 侧边栏面板：分支、提交、更改、储藏、合并请求，以及透明的命令日志。",
   "command.open": "打开 GitEase",
   "command.refresh": "刷新 GitEase",
-  "config.confirmBeforeRun": "执行操作前显示确认框。",
+  "config.confirmBeforeRun": "执行存在风险的操作（如受保护分支、远端历史被改写）前显示确认框；无风险的操作直接执行。",
   "config.confirmDestructiveAlways": "危险操作（hard reset、强制删除、删除远端分支、删除储藏、有风险的推送或同步）始终需要确认。",
   "config.autoRefresh": "监听 Git 引用（HEAD、分支、标签）的变化并自动刷新；关闭后仅在点击刷新时更新。",
   "config.commitPageSize": "提交列表每页加载的条数。",

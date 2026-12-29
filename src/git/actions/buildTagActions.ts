@@ -63,7 +63,7 @@ export function buildTagActionStates(ctx: BuildContext): ActionsBuildResult {
     } else if (!info || info.unknown) {
       enabled = true;
       summary = t('Push tag {0} to {1}', tag.name, remote);
-      level = 'warning';
+      level = 'info';
       reasons.push(t('Remote tag status is unknown; the push may fail'));
     } else if (info.exists && info.sha === tag.sha) {
       summary = t('Tag is already up to date on {0}', remote);

@@ -3,7 +3,7 @@
   "description": "An easy-to-learn Git panel in the sidebar: branches, commits, changes, stashes, merge requests and a transparent command log.",
   "command.open": "Open GitEase",
   "command.refresh": "Refresh GitEase",
-  "config.confirmBeforeRun": "Show a confirmation before running an action.",
+  "config.confirmBeforeRun": "Show a confirmation before running an action that reports risks (for example a protected branch or a rewritten remote). Routine actions run immediately.",
   "config.confirmDestructiveAlways": "Always confirm destructive actions (hard reset, force delete, remote delete, stash drop, risky push or sync).",
   "config.autoRefresh": "Watch Git refs (HEAD, branches, tags) and refresh automatically. Turn off to refresh only manually.",
   "config.commitPageSize": "Number of commits loaded per page.",

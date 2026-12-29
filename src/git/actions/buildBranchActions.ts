@@ -264,7 +264,8 @@ export function buildBranchActionStates(ctx: BuildContext): ActionsBuildResult {
     const planned = target && !target.head ? [gitCmd('switch', target.name)] : [];
     const state = baseState('checkout', 'common', t('Checkout'), enabled, summary);
     if (analysis.dirty) {
-      state.risk = makeRisk('warning', [t('Working tree has uncommitted changes')], {
+      // 切换分支不会丢弃未提交更改（git switch 会拒绝覆盖），仅作提示。
+      state.risk = makeRisk('info', [t('Working tree has uncommitted changes')], {
         dirtyFiles: analysis.dirtyFiles
       });
     }
@@ -303,7 +304,7 @@ export function buildBranchActionStates(ctx: BuildContext): ActionsBuildResult {
     const reasons: string[] = [];
     let level: RiskLevel = 'none';
     if (enabled && counts.outgoing > 0) {
-      level = escalate(level, 'warning');
+      level = escalate(level, 'info');
       reasons.push(t('This will create a merge commit'));
     }
     if (remote?.remoteRisk) {
@@ -311,7 +312,7 @@ export function buildBranchActionStates(ctx: BuildContext): ActionsBuildResult {
       reasons.push(t('Remote branch was rewound; pulling may create an unexpected merge'));
     }
     if (analysis.dirty) {
-      level = escalate(level, 'warning');
+      level = escalate(level, 'info');
       reasons.push(t('Working tree has uncommitted changes'));
     }
 
@@ -534,7 +535,7 @@ export function buildBranchActionStates(ctx: BuildContext): ActionsBuildResult {
     let acknowledgeText: string | undefined;
     let restored: ActionRisk['restoredCommits'];
     if (enabled && counts.incoming > 0 && counts.outgoing > 0) {
-      level = escalate(level, 'warning');
+      level = escalate(level, 'info');
       reasons.push(t('This will create a merge commit'));
     }
     if (remote?.remoteRisk) {
@@ -555,7 +556,7 @@ export function buildBranchActionStates(ctx: BuildContext): ActionsBuildResult {
       }
     }
     if (analysis.dirty) {
-      level = escalate(level, 'warning');
+      level = escalate(level, 'info');
       reasons.push(t('Working tree has uncommitted changes'));
     }
 
@@ -623,15 +624,15 @@ export function buildBranchActionStates(ctx: BuildContext): ActionsBuildResult {
     const reasons: string[] = [];
     let level: RiskLevel = 'none';
     if (enabled && !fastForward) {
-      level = escalate(level, 'warning');
+      level = escalate(level, 'info');
       reasons.push(t('This will create a merge commit'));
     }
     if (target && protectedReason(target.name, config, t)) {
-      level = escalate(level, 'warning');
+      level = escalate(level, 'info');
       reasons.push(protectedReason(target.name, config, t)!);
     }
     if (analysis.dirty) {
-      level = escalate(level, 'warning');
+      level = escalate(level, 'info');
       reasons.push(t('Working tree has uncommitted changes'));
     }
     if (enabled) {

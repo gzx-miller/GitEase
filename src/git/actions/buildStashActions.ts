@@ -61,7 +61,7 @@ export function buildStashActionStates(ctx: BuildContext): ActionsBuildResult {
     const reasons: string[] = [];
     let level: RiskLevel = 'none';
     if (enabled && analysis.dirty) {
-      level = 'warning';
+      level = 'info';
       reasons.push(t('Working tree has uncommitted changes; applying may conflict'));
     }
     push(
@@ -90,7 +90,7 @@ export function buildStashActionStates(ctx: BuildContext): ActionsBuildResult {
     }
     const planned = stash ? [gitCmd('stash', 'pop', stash.ref)] : [];
     const reasons: string[] = [t('The stash is kept if the operation conflicts')];
-    let level: RiskLevel = 'warning';
+    let level: RiskLevel = 'info';
     if (analysis.dirty) {
       reasons.push(t('Working tree has uncommitted changes; applying may conflict'));
     }

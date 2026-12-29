@@ -274,7 +274,7 @@ describe('branch action matrix', () => {
     const dirtyResult = build(makeAnalysis(snapshot, [feature]), snapshot);
     const checkout = stateOf(dirtyResult, 'checkout');
     expect(checkout.enabled).toBe(true);
-    expect(checkout.risk.level).toBe('warning');
+    expect(checkout.risk.level).toBe('info');
     expect(checkout.risk.reasons).toContain('Working tree has uncommitted changes');
     expect(checkout.risk.dirtyFiles).toBe(2);
 
@@ -403,7 +403,7 @@ describe('merge and reset', () => {
     const merge = stateOf(divergedResult, 'merge');
     expect(merge.enabled).toBe(true);
     expect(merge.summary).toBe('Merge 2 commits · merge commit');
-    expect(merge.risk.level).toBe('warning');
+    expect(merge.risk.level).toBe('info');
     expect(merge.risk.reasons).toContain('This will create a merge commit');
   });
 
@@ -863,7 +863,7 @@ describe('stash actions', () => {
 
     const pop = stateOf(result, 'stashPop');
     expect(pop.enabled).toBe(true);
-    expect(pop.risk.level).toBe('warning');
+    expect(pop.risk.level).toBe('info');
     expect(pop.risk.reasons).toContain(
       'The stash is kept if the operation conflicts'
     );
@@ -877,7 +877,7 @@ describe('stash actions', () => {
   it('warns when the working tree is dirty and blocks during an operation', () => {
     const { snapshot, analysis } = stashAnalysis(true);
     const result = buildStashActionStates({ analysis, snapshot, t, options: {}, config });
-    expect(stateOf(result, 'stashApply').risk.level).toBe('warning');
+    expect(stateOf(result, 'stashApply').risk.level).toBe('info');
 
     const inProgress = stashAnalysis(false, true);
     const blocked = buildStashActionStates({
@@ -1015,7 +1015,7 @@ describe('tag actions', () => {
     const result = buildTagActionStates({ analysis, snapshot, t, options: {}, config });
     const push = stateOf(result, 'pushTag');
     expect(push.enabled).toBe(true);
-    expect(push.risk.level).toBe('warning');
+    expect(push.risk.level).toBe('info');
     expect(push.risk.reasons).toContain(
       'Remote tag status is unknown; the push may fail'
     );

@@ -805,12 +805,13 @@ export function reducer(state: AppState, action: Action): AppState {
       const fromDialog = Boolean(
         state.dialog && state.dialog.kind !== 'confirm'
       );
+      // 只有存在真实风险（warning / destructive）时才需要确认；例行操作直接执行。
       const needsConfirm =
         prepared.risk.level === 'destructive'
           ? state.config.confirmDestructiveAlways || state.config.confirmBeforeRun
           : fromDialog
             ? false
-            : state.config.confirmBeforeRun;
+            : prepared.risk.level === 'warning' && state.config.confirmBeforeRun;
       const actionType = prepared.type;
       if (!needsConfirm) {
         return {

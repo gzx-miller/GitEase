@@ -41,7 +41,7 @@ export function buildCommitActionStates(ctx: BuildContext): ActionsBuildResult {
     }
     const planned = shas.length > 0 ? [gitCmd('cherry-pick', ...shas)] : [];
     const reasons: string[] = [];
-    let level: RiskLevel = 'warning';
+    let level: RiskLevel = 'info';
     reasons.push(t('Conflicts may need to be resolved manually'));
     if (analysis.dirty) {
       reasons.push(t('Working tree has uncommitted changes; cherry-pick may fail'));
