@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- Tighten the confirm dialog spacing.
+
+## [0.55.1] - 2026-12-28
+
+### Changed
+
+- Confirmation dialogs now appear only for actions that carry a real risk, such as a protected branch, a rewritten remote, or a destructive reset/delete. Routine actions like checkout, fast-forward merge, cherry-pick, stash apply/pop and pull or sync with uncommitted changes run immediately.
+
 ## [0.55.0] - 2026-12-28
 
 ### Fixed
