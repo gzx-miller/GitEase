@@ -8,6 +8,12 @@ All notable changes to this project are documented in this file.
 
 - Tighten the confirm dialog spacing.
 
+## [0.55.7] - 2026-12-28
+
+### Changed
+
+- Checkout buttons in the remote and local branch lists are now always visible and use the theme green when not hovered, so they stand out without hovering. The relative time stays visible next to them.
+
 ## [0.55.6] - 2026-12-28
 
 ### Changed

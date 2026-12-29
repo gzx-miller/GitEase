@@ -799,36 +799,23 @@ body.is-resizing * {
   text-align: right;
 }
 
-.picker-row-wrap.has-checkout:hover .picker-row-time {
-  visibility: hidden;
-}
-
 .picker-row-checkout {
-  position: absolute;
-  right: 4px;
-  top: 50%;
-  transform: translateY(-50%);
+  flex: 0 0 auto;
+  align-self: center;
   height: 20px;
   padding: 0 7px;
+  margin-left: 2px;
   border: 1px solid var(--border);
   border-radius: 4px;
-  background: var(--card-hover);
-  color: var(--fg);
+  background: transparent;
+  color: var(--accent);
   font-size: 11px;
   line-height: 18px;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.picker-row-wrap:hover .picker-row-checkout,
-.picker-row-checkout:focus-visible {
-  opacity: 1;
-  pointer-events: auto;
 }
 
 .picker-row-checkout:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--accent-hover);
+  color: var(--accent-hover);
 }
 
 .picker-row-checkout:disabled {
