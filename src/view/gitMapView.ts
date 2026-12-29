@@ -36,6 +36,7 @@ import type {
   ActionOptions,
   ActionType,
   BranchRef,
+  CommandLog,
   Config,
   GitChange,
   MergePreview,
@@ -43,6 +44,7 @@ import type {
   OperationKind,
   RepoInfo,
   RepoSnapshot,
+  RunLog,
   Selection,
   TagRemoteStatus
 } from '../git/types';
@@ -53,6 +55,9 @@ const PINNED_MEMBERS_KEY = 'gitBranchMap.pinnedMembers';
 const PINNED_BRANCHES_KEY = 'gitBranchMap.pinnedBranches';
 const PINNED_MR_SOURCES_KEY = 'gitBranchMap.pinnedMergeRequestSources';
 const COMMIT_DIFF_SCHEME = 'git-branch-map-diff';
+const COMMAND_LOG_KEY = 'gitMapView.commandLog';
+const COMMAND_LOG_LIMIT = 999;
+const COMMAND_LOG_OUTPUT_LIMIT = 4000;
 
 interface BuiltinGitRepository {
   toGitUri(uri: vscode.Uri, ref: string): vscode.Uri;
@@ -146,6 +151,13 @@ function fallbackCommitMessage(changes: GitChange[]): string {
   return `${verb} ${changes.length} files`;
 }
 
+function truncateCommandOutput(value: string): string {
+  if (value.length <= COMMAND_LOG_OUTPUT_LIMIT) {
+    return value;
+  }
+  return `${value.slice(0, COMMAND_LOG_OUTPUT_LIMIT)}\n…`;
+}
+
 export class GitMapViewProvider implements vscode.WebviewViewProvider {
   private static current: GitMapViewProvider | undefined;
 
@@ -172,6 +184,8 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
   private lastScanAt = 0;
   private gitDir: string | undefined;
   private builtinGitApi: Promise<BuiltinGitApi | undefined> | undefined;
+  private runLog: RunLog[] = [];
+  private commandLogTimer: NodeJS.Timeout | undefined;
 
   static reveal(): void {
     void vscode.commands
@@ -212,6 +226,7 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
         this.handleDocumentSaved(document)
       )
     );
+    this.runLog = this.loadCommandLog();
     GitMapViewProvider.current = this;
   }
 
@@ -255,6 +270,7 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
 
   dispose(): void {
     GitMapViewProvider.current = undefined;
+    this.flushCommandLogSave();
     this.releaseView();
   }
 
@@ -344,6 +360,9 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
           return;
         case 'refresh':
           await this.refreshNow();
+          return;
+        case 'clearCommandLog':
+          this.clearCommandLog();
           return;
         case 'checkoutRemoteBranch':
           await this.handleCheckoutRemoteBranch(message.branch);
@@ -621,6 +640,7 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
       repoList: this.repoList,
       pinnedBranches: this.getPinnedBranches(),
       pinnedMergeRequestSources: this.getPinnedMergeRequestSources(),
+      runs: this.runLog,
       locale: this.locale,
       strings: getStrings(this.locale),
       error
@@ -2978,6 +2998,127 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     }
   }
 
+  private loadCommandLog(): RunLog[] {
+    const stored = this.context.workspaceState.get<RunLog[]>(
+      COMMAND_LOG_KEY,
+      []
+    );
+    if (!Array.isArray(stored)) {
+      return [];
+    }
+    const valid: RunLog[] = [];
+    for (const entry of stored) {
+      if (
+        !entry ||
+        typeof entry.runId !== 'string' ||
+        typeof entry.title !== 'string' ||
+        !Array.isArray(entry.commands)
+      ) {
+        continue;
+      }
+      const commands = entry.commands
+        .filter(
+          (command) =>
+            command &&
+            typeof command.command === 'string' &&
+            typeof command.stdout === 'string' &&
+            typeof command.stderr === 'string'
+        )
+        .map((command) => ({
+          command: command.command,
+          stdout: command.stdout,
+          stderr: command.stderr,
+          exitCode: Number(command.exitCode) || 0,
+          durationMs: Number(command.durationMs) || 0
+        }));
+      valid.push({
+        runId: entry.runId,
+        title: entry.title,
+        commands,
+        // 中断（扩展升级、窗口重载）时残留的 running 记录不再显示为进行中
+        status: entry.status === 'running' ? 'failed' : entry.status,
+        error: entry.error,
+        startedAt: Number(entry.startedAt) || 0
+      });
+      if (valid.length >= COMMAND_LOG_LIMIT) {
+        break;
+      }
+    }
+    return valid;
+  }
+
+  private scheduleCommandLogSave(): void {
+    if (this.commandLogTimer) {
+      return;
+    }
+    this.commandLogTimer = setTimeout(() => {
+      this.commandLogTimer = undefined;
+      this.saveCommandLog();
+    }, 300);
+  }
+
+  private flushCommandLogSave(): void {
+    if (!this.commandLogTimer) {
+      return;
+    }
+    clearTimeout(this.commandLogTimer);
+    this.commandLogTimer = undefined;
+    this.saveCommandLog();
+  }
+
+  private saveCommandLog(): void {
+    const stored = this.runLog.slice(0, COMMAND_LOG_LIMIT).map((run) => ({
+      ...run,
+      commands: run.commands.map((command) => ({
+        ...command,
+        stdout: truncateCommandOutput(command.stdout),
+        stderr: truncateCommandOutput(command.stderr)
+      }))
+    }));
+    void this.context.workspaceState.update(COMMAND_LOG_KEY, stored);
+  }
+
+  private clearCommandLog(): void {
+    this.runLog = [];
+    if (this.commandLogTimer) {
+      clearTimeout(this.commandLogTimer);
+      this.commandLogTimer = undefined;
+    }
+    void this.context.workspaceState.update(COMMAND_LOG_KEY, []);
+  }
+
+  private recordRunStart(run: RunLog): void {
+    this.runLog.unshift(run);
+    if (this.runLog.length > COMMAND_LOG_LIMIT) {
+      this.runLog.length = COMMAND_LOG_LIMIT;
+    }
+    this.scheduleCommandLogSave();
+  }
+
+  private recordRunCommand(runId: string, command: CommandLog): void {
+    const run = this.runLog.find((entry) => entry.runId === runId);
+    if (!run) {
+      return;
+    }
+    run.commands.push(command);
+    this.scheduleCommandLogSave();
+  }
+
+  private recordRunEnd(
+    runId: string,
+    status: 'success' | 'failed',
+    error?: string
+  ): void {
+    const run = this.runLog.find((entry) => entry.runId === runId);
+    if (!run) {
+      return;
+    }
+    run.status = status;
+    run.error = error;
+    this.scheduleCommandLogSave();
+    this.flushCommandLogSave();
+  }
+
   private async runOperation(
     title: string,
     argv: string[][],
@@ -2995,16 +3136,15 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     }
     const runId = randomUUID();
     this.running = true;
-    this.post({
-      type: 'runStarted',
-      run: {
-        runId,
-        title,
-        commands: [],
-        status: 'running',
-        startedAt: Date.now()
-      }
-    });
+    const run: RunLog = {
+      runId,
+      title,
+      commands: [],
+      status: 'running',
+      startedAt: Date.now()
+    };
+    this.post({ type: 'runStarted', run });
+    this.recordRunStart(run);
     const output = getOutput();
     output.appendLine('');
     output.appendLine(`> ${title}`);
@@ -3015,6 +3155,7 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     for (let attempt = 1; attempt <= attempts; attempt += 1) {
       result = await runCommands(this.service, argv, (log) => {
         this.post({ type: 'runCommandFinished', runId, command: log });
+        this.recordRunCommand(runId, log);
         output.appendLine(`$ ${log.command}`);
         if (log.stdout.trim()) {
           output.appendLine(log.stdout.trimEnd());
@@ -3061,6 +3202,7 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
       operationState,
       conflict
     });
+    this.recordRunEnd(runId, result.success ? 'success' : 'failed', error);
     return {
       ...result,
       error,

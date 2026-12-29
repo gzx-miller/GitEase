@@ -31,6 +31,7 @@ export interface InitMessage {
   repoList: RepoInfo[];
   pinnedBranches: string[];
   pinnedMergeRequestSources: string[];
+  runs: RunLog[];
   locale: string;
   strings: Record<string, string>;
   error?: string;
@@ -267,6 +268,7 @@ export type ToWebviewMessage =
 
 export type FromWebviewMessage =
   | { type: 'ready' }
+  | { type: 'clearCommandLog' }
   | { type: 'refresh' }
   | { type: 'checkoutRemoteBranch'; branch: string }
   | { type: 'selectRepo'; root: string }

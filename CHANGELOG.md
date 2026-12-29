@@ -8,6 +8,12 @@ All notable changes to this project are documented in this file.
 
 - Tighten the confirm dialog spacing.
 
+## [0.55.2] - 2026-12-28
+
+### Fixed
+
+- The command log is persisted per workspace and restored after a window reload or an extension upgrade instead of starting empty. The log keeps at most 999 runs, and long command output is truncated when stored.
+
 ## [0.55.1] - 2026-12-28
 
 ### Changed

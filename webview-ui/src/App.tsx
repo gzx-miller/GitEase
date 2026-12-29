@@ -1625,7 +1625,10 @@ export function App() {
               <button
                 type="button"
                 className="ghost-button"
-                onClick={() => dispatch({ type: 'clearLogs' })}
+                onClick={() => {
+                  post({ type: 'clearCommandLog' });
+                  dispatch({ type: 'clearLogs' });
+                }}
               >
                 {t('Clear')}
               </button>

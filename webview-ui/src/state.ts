@@ -51,6 +51,7 @@ export interface SectionState {
 export type SectionKey = keyof SectionState;
 
 const MAX_OPEN_SECTIONS = 2;
+const RUN_LOG_LIMIT = 999;
 
 function openSectionWithLimit(
   sections: SectionState,
@@ -597,6 +598,7 @@ export function reducer(state: AppState, action: Action): AppState {
         pinnedBranches: message.pinnedBranches ?? [],
         pinnedMergeRequestSources: message.pinnedMergeRequestSources ?? [],
         config: message.config,
+        runs: message.runs ?? state.runs,
         locale: message.locale,
         strings: message.strings,
         error: message.error,
@@ -854,7 +856,7 @@ export function reducer(state: AppState, action: Action): AppState {
       return {
         ...state,
         busy: true,
-        runs: [action.message.run, ...state.runs].slice(0, 50)
+        runs: [action.message.run, ...state.runs].slice(0, RUN_LOG_LIMIT)
       };
     case 'runCommandFinished':
       return {
