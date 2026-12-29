@@ -8,6 +8,12 @@ All notable changes to this project are documented in this file.
 
 - Tighten the confirm dialog spacing.
 
+## [0.55.3] - 2026-12-28
+
+### Added
+
+- Reset now shows a red warning in the confirmation dialog when the branch tracks an upstream that is not the same-named branch on the same remote, because such a reset can lead to unexpected merges later.
+
 ## [0.55.2] - 2026-12-28
 
 ### Fixed

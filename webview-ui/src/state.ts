@@ -811,9 +811,11 @@ export function reducer(state: AppState, action: Action): AppState {
       const needsConfirm =
         prepared.risk.level === 'destructive'
           ? state.config.confirmDestructiveAlways || state.config.confirmBeforeRun
-          : fromDialog
-            ? false
-            : prepared.risk.level === 'warning' && state.config.confirmBeforeRun;
+          : prepared.risk.upstreamMismatch
+            ? state.config.confirmBeforeRun
+            : fromDialog
+              ? false
+              : prepared.risk.level === 'warning' && state.config.confirmBeforeRun;
       const actionType = prepared.type;
       if (!needsConfirm) {
         return {

@@ -378,6 +378,19 @@ export function ConfirmDialog({
 
         {dialog.kind === 'confirm' && dialog.prepared ? (
           <div className="dialog-body">
+            {dialog.prepared.risk.upstreamMismatch && (
+              <div className="risk-banner destructive">
+                <ul>
+                  <li>
+                    {t(
+                      '{0} tracks {1}, which is not the same-named branch on the same remote. Resetting here may cause unexpected merges.',
+                      dialog.prepared.risk.upstreamMismatch.branch,
+                      dialog.prepared.risk.upstreamMismatch.upstream
+                    )}
+                  </li>
+                </ul>
+              </div>
+            )}
             {dialog.prepared.risk.reasons.length > 0 && (
               <div className={`risk-banner ${dialog.prepared.risk.level}`}>
                 <ul>

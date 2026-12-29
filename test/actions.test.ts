@@ -628,6 +628,58 @@ describe('direction and reset safety', () => {
       'solo has no upstream branch. Resetting to another ref may cause unexpected changes.'
     );
   });
+
+  it('flags a reset whose upstream is not the same-named branch on the same remote', () => {
+    const feature = makeBranch({
+      name: 'feature',
+      sha: 'bbb',
+      head: true,
+      upstream: 'origin/main'
+    });
+    const originMain = makeBranch({
+      name: 'origin/main',
+      kind: 'remote',
+      remote: 'origin',
+      remoteBranch: 'main',
+      sha: 'aaa'
+    });
+    const snapshot = makeSnapshot({ branches: [feature, originMain] });
+
+    const mismatch = stateOf(
+      build(makeAnalysis(snapshot, [feature]), snapshot, {
+        target: 'origin/main'
+      }),
+      'reset'
+    );
+    expect(mismatch.risk.upstreamMismatch).toEqual({
+      branch: 'feature',
+      upstream: 'origin/main'
+    });
+
+    const tracked = makeBranch({
+      name: 'feature',
+      sha: 'bbb',
+      head: true,
+      upstream: 'origin/feature'
+    });
+    const originFeature = makeBranch({
+      name: 'origin/feature',
+      kind: 'remote',
+      remote: 'origin',
+      remoteBranch: 'feature',
+      sha: 'aaa'
+    });
+    const trackedSnapshot = makeSnapshot({
+      branches: [tracked, originFeature]
+    });
+    const aligned = stateOf(
+      build(makeAnalysis(trackedSnapshot, [tracked]), trackedSnapshot, {
+        target: 'origin/feature'
+      }),
+      'reset'
+    );
+    expect(aligned.risk.upstreamMismatch).toBeUndefined();
+  });
 });
 
 describe('branch management actions', () => {

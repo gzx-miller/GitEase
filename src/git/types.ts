@@ -156,6 +156,8 @@ export interface ActionRisk {
   lostCommits?: CommitSampleSet;
   restoredCommits?: CommitSampleSet;
   dirtyFiles?: number;
+  // 当前分支的上游不是同源远端上的同名分支，重置后可能导致难以预料的合并
+  upstreamMismatch?: { branch: string; upstream: string };
   requiresAcknowledge: boolean;
   acknowledgeText?: string;
 }

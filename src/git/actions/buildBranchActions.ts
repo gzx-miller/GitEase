@@ -96,6 +96,36 @@ function targetsUpstreamRef(
   );
 }
 
+// 上游必须是同源远端上的同名分支；否则重置后拉取/合并的行为难以预料。
+function describeUpstreamMismatch(
+  snapshot: RepoSnapshot,
+  branch: BranchRef
+): ActionRisk['upstreamMismatch'] {
+  const upstream = branch.upstream?.trim();
+  if (!upstream) {
+    return undefined;
+  }
+  const normalized = normalizeRefName(upstream);
+  const upstreamBranch = snapshot.branches.find(
+    (item) =>
+      item.kind === 'remote' &&
+      (item.name === upstream ||
+        item.fullName === upstream ||
+        normalizeRefName(item.fullName) === normalized)
+  );
+  const upstreamRemote =
+    upstreamBranch?.remote ?? findRemoteForShortName(upstream, snapshot.remotes)?.remote;
+  const upstreamShortName =
+    upstreamBranch?.remoteBranch ?? normalized.split('/').slice(1).join('/');
+  const preferredRemote = defaultRemote(snapshot);
+  const sameName = upstreamShortName === branch.name;
+  const sameRemote = Boolean(upstreamRemote) && upstreamRemote === preferredRemote;
+  if (sameName && sameRemote) {
+    return undefined;
+  }
+  return { branch: branch.name, upstream };
+}
+
 export function resolvePushPair(
   analysis: SelectionAnalysis,
   snapshot: RepoSnapshot
@@ -668,6 +698,7 @@ export function buildBranchActionStates(ctx: BuildContext): ActionsBuildResult {
     let level: RiskLevel = 'none';
     let acknowledgeText: string | undefined;
     let lostSet: ActionRisk['lostCommits'];
+    let upstreamMismatch: ActionRisk['upstreamMismatch'];
 
     if (explicitTarget) {
       // 显式目标：把当前分支重置到任意引用（tag / hash / HEAD~N / HEAD@{N}）
@@ -690,6 +721,7 @@ export function buildBranchActionStates(ctx: BuildContext): ActionsBuildResult {
         reasons.push(t('Working tree has uncommitted changes'));
       }
       if (head) {
+        upstreamMismatch = describeUpstreamMismatch(snapshot, head);
         const protectedWarning = protectedReason(head.name, config, t);
         if (protectedWarning) {
           level = escalate(level, 'warning');
@@ -770,6 +802,9 @@ export function buildBranchActionStates(ctx: BuildContext): ActionsBuildResult {
           level = escalate(level, 'warning');
           reasons.push(protectedWarning);
         }
+        if (enabled && target.head) {
+          upstreamMismatch = describeUpstreamMismatch(snapshot, target);
+        }
       }
     }
 
@@ -778,6 +813,7 @@ export function buildBranchActionStates(ctx: BuildContext): ActionsBuildResult {
     state.risk = makeRisk(level, reasons, {
       lostCommits: lostSet,
       dirtyFiles: analysis.dirty ? analysis.dirtyFiles : undefined,
+      upstreamMismatch,
       requiresAcknowledge: level === 'destructive',
       acknowledgeText
     });
