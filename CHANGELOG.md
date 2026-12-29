@@ -8,6 +8,12 @@ All notable changes to this project are documented in this file.
 
 - Tighten the confirm dialog spacing.
 
+## [0.55.4] - 2026-12-28
+
+### Changed
+
+- Shortened the Chinese `Only my commits` / `Only mine` labels to `仅我`.
+
 ## [0.55.3] - 2026-12-28
 
 ### Added
