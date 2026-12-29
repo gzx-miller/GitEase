@@ -378,6 +378,34 @@ export function ConfirmDialog({
 
         {dialog.kind === 'confirm' && dialog.prepared ? (
           <div className="dialog-body">
+            {dialog.prepared.risk.remoteRisk &&
+              (dialog.prepared.type === 'push' ||
+                dialog.prepared.type === 'sync' ||
+                dialog.prepared.type === 'publishBranch' ||
+                dialog.prepared.type === 'forcePush') && (
+                <div className="risk-banner destructive">
+                  <ul>
+                    <li>
+                      {dialog.prepared.risk.remoteRisk.kind === 'rewound'
+                        ? t(
+                            'Remote {0} was rewound from {1} to {2}, removing {3} commits; {4} of them are still in your local branch. Continuing writes them back and undoes the rollback.',
+                            dialog.prepared.risk.remoteRisk.remoteRef,
+                            shortSha(dialog.prepared.risk.remoteRisk.previousTip),
+                            shortSha(dialog.prepared.risk.remoteRisk.currentTip),
+                            dialog.prepared.risk.remoteRisk.removedCount,
+                            dialog.prepared.risk.remoteRisk.localRemovedCount
+                          )
+                        : t(
+                            'Remote {0} was rewritten from {1} to {2}, removing {3} commits. Continuing may overwrite the new remote history.',
+                            dialog.prepared.risk.remoteRisk.remoteRef,
+                            shortSha(dialog.prepared.risk.remoteRisk.previousTip),
+                            shortSha(dialog.prepared.risk.remoteRisk.currentTip),
+                            dialog.prepared.risk.remoteRisk.removedCount
+                          )}
+                    </li>
+                  </ul>
+                </div>
+              )}
             {dialog.prepared.risk.upstreamMismatch && (
               <div className="risk-banner destructive">
                 <ul>

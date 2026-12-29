@@ -419,7 +419,11 @@ export function buildBranchActionStates(ctx: BuildContext): ActionsBuildResult {
         );
       } else {
         level = escalate(level, 'warning');
-        reasons.push(t('Remote history was rewritten; pushing may overwrite someone else\'s work.'));
+        reasons.push(
+          dest.remoteRisk.kind === 'rewound'
+            ? t('Remote branch was rewound; pushing may write the removed commits back.')
+            : t('Remote history was rewritten; pushing may overwrite someone else\'s work.')
+        );
       }
     }
     if (destBranch && protectedReason(destBranch, config, t)) {
@@ -582,7 +586,11 @@ export function buildBranchActionStates(ctx: BuildContext): ActionsBuildResult {
         );
       } else {
         level = escalate(level, 'warning');
-        reasons.push(t('Remote history was rewritten; syncing may overwrite someone else\'s work.'));
+        reasons.push(
+          remote.remoteRisk.kind === 'rewound'
+            ? t('Remote branch was rewound; syncing may write the removed commits back.')
+            : t('Remote history was rewritten; syncing may overwrite someone else\'s work.')
+        );
       }
     }
     if (analysis.dirty) {

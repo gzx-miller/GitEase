@@ -52,6 +52,13 @@ export type SectionKey = keyof SectionState;
 
 const MAX_OPEN_SECTIONS = 2;
 const RUN_LOG_LIMIT = 999;
+const REMOTE_WRITE_ACTIONS = new Set<ActionType>([
+  'push',
+  'sync',
+  'publishBranch',
+  'forcePush',
+  'pushTag'
+]);
 
 function openSectionWithLimit(
   sections: SectionState,
@@ -808,14 +815,20 @@ export function reducer(state: AppState, action: Action): AppState {
         state.dialog && state.dialog.kind !== 'confirm'
       );
       // 只有存在真实风险（warning / destructive）时才需要确认；例行操作直接执行。
+      // 远端被回退/改写时，写远端的操作必须确认并说明情况。
+      const remoteWriteRisk =
+        Boolean(prepared.risk.remoteRisk) &&
+        REMOTE_WRITE_ACTIONS.has(prepared.type);
       const needsConfirm =
         prepared.risk.level === 'destructive'
           ? state.config.confirmDestructiveAlways || state.config.confirmBeforeRun
-          : prepared.risk.upstreamMismatch
-            ? state.config.confirmBeforeRun
-            : fromDialog
-              ? false
-              : prepared.risk.level === 'warning' && state.config.confirmBeforeRun;
+          : remoteWriteRisk
+            ? true
+            : prepared.risk.upstreamMismatch
+              ? state.config.confirmBeforeRun
+              : fromDialog
+                ? false
+                : prepared.risk.level === 'warning' && state.config.confirmBeforeRun;
       const actionType = prepared.type;
       if (!needsConfirm) {
         return {

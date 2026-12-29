@@ -8,6 +8,12 @@ All notable changes to this project are documented in this file.
 
 - Tighten the confirm dialog spacing.
 
+## [0.55.5] - 2026-12-28
+
+### Changed
+
+- Push, sync, publish and force push now always confirm when the remote branch was rewound or rewritten, even if confirmations for other actions are turned off. The dialog explains the previous and current remote tips, how many commits were removed, and how many of them still exist locally and would be written back.
+
 ## [0.55.4] - 2026-12-28
 
 ### Changed
