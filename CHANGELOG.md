@@ -8,6 +8,16 @@ All notable changes to this project are documented in this file.
 
 - Tighten the confirm dialog spacing.
 
+## [0.55.6] - 2026-12-28
+
+### Changed
+
+- The branch selector and message filter in the commits panel are shorter and now share the merge request branch selector width.
+
+### Fixed
+
+- Generate commit message now works whenever there are changes, matching VS Code: it falls back to the working tree diff when nothing is staged instead of requiring staged changes.
+
 ## [0.55.5] - 2026-12-28
 
 ### Changed

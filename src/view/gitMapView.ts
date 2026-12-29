@@ -2228,35 +2228,53 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
       return;
     }
     const staged = this.snapshot.changes.filter(
-      (change) => change.staged && !change.untracked
+      (change) => change.staged && !change.untracked && !isConflictedChange(change)
     );
-    if (staged.length === 0) {
+    // 没有暂存内容时，与 VS Code 原生一致：按工作区改动生成
+    const changes =
+      staged.length > 0
+        ? staged
+        : this.snapshot.changes.filter((change) => !isConflictedChange(change));
+    if (changes.length === 0) {
       this.post({
         type: 'commitMessage',
         requestId,
-        error: this.translate('No staged changes')
+        error: this.translate('No changes')
       });
       return;
     }
-    const diff = await this.service.run(['diff', '--cached', '--no-color']);
-    if (diff.exitCode !== 0) {
+    const cached = await this.service.run(['diff', '--cached', '--no-color']);
+    if (cached.exitCode !== 0) {
       this.post({
         type: 'commitMessage',
         requestId,
-        error: this.translate('Failed: {0}', diff.stderr.trim())
+        error: this.translate('Failed: {0}', cached.stderr.trim())
       });
       return;
+    }
+    let diffText = cached.stdout;
+    if (staged.length === 0) {
+      const working = await this.service.run(['diff', '--no-color']);
+      if (working.exitCode !== 0) {
+        this.post({
+          type: 'commitMessage',
+          requestId,
+          error: this.translate('Failed: {0}', working.stderr.trim())
+        });
+        return;
+      }
+      diffText += working.stdout;
     }
     let message: string | undefined;
     try {
-      message = await this.generateCommitMessageWithModel(staged, diff.stdout);
+      message = await this.generateCommitMessageWithModel(changes, diffText);
     } catch {
       message = undefined;
     }
     this.post({
       type: 'commitMessage',
       requestId,
-      message: message ?? fallbackCommitMessage(staged)
+      message: message ?? fallbackCommitMessage(changes)
     });
   }
 

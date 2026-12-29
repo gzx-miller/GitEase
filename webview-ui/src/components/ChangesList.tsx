@@ -442,7 +442,7 @@ export function ChangesList({
               ? t('Generating…')
               : t('Generate commit message')
           }
-          disabled={busy || stagedCount === 0 || generatingMessage}
+          disabled={busy || generatingMessage}
           onClick={onGenerateMessage}
         >
           {SPARKLE_ICON}

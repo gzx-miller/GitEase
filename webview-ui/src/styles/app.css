@@ -1686,7 +1686,9 @@ body.is-resizing * {
 }
 
 .commit-head .commit-branch-control {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
+  width: 176px;
+  max-width: 100%;
 }
 
 .commit-head-side {
@@ -1707,6 +1709,8 @@ body.is-resizing * {
   display: flex;
   align-items: center;
   min-width: 0;
+  width: 176px;
+  max-width: 100%;
   flex: 0 0 auto;
 }
 
@@ -3713,6 +3717,12 @@ body.is-resizing * {
 .commit-branch-control {
   min-width: 0;
   max-width: none;
+}
+
+.mr-source-control {
+  flex: 0 1 auto;
+  width: 176px;
+  max-width: 100%;
 }
 
 .mr-toolbar .mr-only-mine {
