@@ -237,6 +237,8 @@
   "Force delete discards {0} unmerged commits": "Force delete discards {0} unmerged commits",
   "Delete local branch {0}": "Delete local branch {0}",
   "Not merged · force delete required": "Not merged · force delete required",
+  "Switches to {0} first": "Switches to {0} first",
+  "Pushing {0} to {1}: the branch names differ, so another remote branch is updated.": "Pushing {0} to {1}: the branch names differ, so another remote branch is updated.",
   "{0} commits are not merged into the current branch": "{0} commits are not merged into the current branch",
   "Branch is merged, safe to delete": "Branch is merged, safe to delete",
   "Delete {0} from {1} (remote)": "Delete {0} from {1} (remote)",

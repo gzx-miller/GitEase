@@ -237,6 +237,8 @@
   "Force delete discards {0} unmerged commits": "强制删除会丢弃 {0} 个未合并提交",
   "Delete local branch {0}": "删除本地分支 {0}",
   "Not merged · force delete required": "未合并 · 需强制删除",
+  "Switches to {0} first": "将先切换到 {0}",
+  "Pushing {0} to {1}: the branch names differ, so another remote branch is updated.": "把 {0} 推送到 {1}：两者名称不同，会更新另一个远端分支。",
   "{0} commits are not merged into the current branch": "{0} 个提交未合并到当前分支",
   "Branch is merged, safe to delete": "分支已合并，可安全删除",
   "Delete {0} from {1} (remote)": "从 {1} 删除 {0}（远端）",

@@ -8,6 +8,7 @@ import type { Translate } from '../../i18n';
 import type {
   ActionOptions,
   ActionType,
+  BranchRef,
   Config,
   PreparedAction,
   RepoSnapshot,
@@ -87,6 +88,34 @@ async function validateOptions(deps: PrepareDeps): Promise<void> {
     const mode = options.resetMode ?? 'mixed';
     if (mode !== 'soft' && mode !== 'mixed' && mode !== 'hard') {
       throw new PrepareError(t('Invalid reset mode'));
+    }
+  }
+
+  // git branch -d 会拒绝删除未合并的分支，提前给出明确提示而不是执行必然失败的命令。
+  if (
+    actionType === 'deleteBranch' &&
+    !options.forceDelete &&
+    selection.kind === 'branches'
+  ) {
+    const candidates = selection.refs
+      .map((fullName) =>
+        snapshot.branches.find((branch) => branch.fullName === fullName)
+      )
+      .filter((branch): branch is BranchRef => Boolean(branch));
+    const target = candidates.find((branch) => branch.kind === 'local');
+    const head = snapshot.branches.find(
+      (branch) => branch.kind === 'local' && branch.head
+    );
+    if (target && !target.head && head && target.sha !== head.sha) {
+      const ancestor = await service.run([
+        'merge-base',
+        '--is-ancestor',
+        target.sha,
+        head.sha
+      ]);
+      if (ancestor.exitCode !== 0) {
+        throw new PrepareError(t('Not merged · force delete required'));
+      }
     }
   }
 

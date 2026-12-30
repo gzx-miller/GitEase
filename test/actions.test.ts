@@ -1103,3 +1103,66 @@ describe('buildActionStates dispatch', () => {
     expect(result.states.every((state) => state.group === 'stash')).toBe(true);
   });
 });
+
+describe('branch selection safety', () => {
+  it('warns when pushing a local branch to a differently named remote branch', () => {
+    const feature = makeBranch({ name: 'feature', sha: 'bbb' });
+    const originMain = makeBranch({
+      name: 'origin/main',
+      kind: 'remote',
+      remote: 'origin',
+      remoteBranch: 'main',
+      sha: 'aaa'
+    });
+    const snapshot = makeSnapshot({ branches: [feature, originMain] });
+    const analysis = makeAnalysis(snapshot, [feature, originMain]);
+    addComparison(analysis, feature, originMain, {
+      leftOnly: 1,
+      rightOnly: 0,
+      rightIsAncestorOfLeft: true
+    });
+
+    const result = build(analysis, snapshot);
+    const push = stateOf(result, 'push');
+    expect(push.enabled).toBe(true);
+    expect(push.risk.level).toBe('warning');
+    expect(push.risk.reasons).toContain(
+      'Pushing feature to main: the branch names differ, so another remote branch is updated.'
+    );
+    expect(result.commands.push?.map((command) => command.argv)).toEqual([
+      ['push', 'origin', 'refs/heads/feature:refs/heads/main']
+    ]);
+  });
+
+  it('switches to the selected local branch before pulling while HEAD is detached', () => {
+    const feature = makeBranch({ name: 'feature', sha: 'bbb' });
+    const originFeature = makeBranch({
+      name: 'origin/feature',
+      kind: 'remote',
+      remote: 'origin',
+      remoteBranch: 'feature',
+      sha: 'ccc'
+    });
+    const snapshot = makeSnapshot({
+      currentBranch: null,
+      branches: [feature, originFeature]
+    });
+    const analysis = makeAnalysis(snapshot, [originFeature, feature], {
+      tracking: { local: feature, remote: originFeature }
+    });
+    addComparison(analysis, feature, originFeature, {
+      leftOnly: 0,
+      rightOnly: 2,
+      leftIsAncestorOfRight: true
+    });
+
+    const result = build(analysis, snapshot);
+    const pull = stateOf(result, 'pull');
+    expect(pull.enabled).toBe(true);
+    expect(pull.risk.reasons).toContain('Switches to feature first');
+    expect(result.commands.pull?.map((command) => command.argv)).toEqual([
+      ['switch', 'feature'],
+      ['pull', '--no-rebase']
+    ]);
+  });
+});

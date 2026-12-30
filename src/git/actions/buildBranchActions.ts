@@ -324,7 +324,7 @@ export function buildBranchActionStates(ctx: BuildContext): ActionsBuildResult {
 
     const planned = local
       ? [
-          ...(head && head.fullName !== local.fullName
+          ...(!head || head.fullName !== local.fullName
             ? [gitCmd('switch', local.name)]
             : []),
           gitCmd('pull', '--no-rebase')
@@ -333,6 +333,10 @@ export function buildBranchActionStates(ctx: BuildContext): ActionsBuildResult {
 
     const reasons: string[] = [];
     let level: RiskLevel = 'none';
+    if (enabled && local && (!head || head.fullName !== local.fullName)) {
+      level = escalate(level, 'info');
+      reasons.push(t('Switches to {0} first', local.name));
+    }
     if (enabled && counts.outgoing > 0) {
       level = escalate(level, 'info');
       reasons.push(t('This will create a merge commit'));
@@ -405,6 +409,16 @@ export function buildBranchActionStates(ctx: BuildContext): ActionsBuildResult {
       ];
     }
 
+    if (enabled && source && destBranch && source.name !== destBranch) {
+      level = escalate(level, 'warning');
+      reasons.push(
+        t(
+          'Pushing {0} to {1}: the branch names differ, so another remote branch is updated.',
+          source.name,
+          destBranch
+        )
+      );
+    }
     if (dest?.remoteRisk) {
       if (dest.remoteRisk.localContainsRemoved && outgoing > 0) {
         level = 'destructive';
@@ -551,7 +565,7 @@ export function buildBranchActionStates(ctx: BuildContext): ActionsBuildResult {
     const planned =
       local && remote
         ? [
-            ...(head && head.fullName !== local.fullName
+            ...(!head || head.fullName !== local.fullName
               ? [gitCmd('switch', local.name)]
               : []),
             gitCmd('fetch', remote.remote ?? defaultRemote(snapshot) ?? 'origin', '--prune'),
@@ -568,6 +582,10 @@ export function buildBranchActionStates(ctx: BuildContext): ActionsBuildResult {
     let level: RiskLevel = 'none';
     let acknowledgeText: string | undefined;
     let restored: ActionRisk['restoredCommits'];
+    if (enabled && local && (!head || head.fullName !== local.fullName)) {
+      level = escalate(level, 'info');
+      reasons.push(t('Switches to {0} first', local.name));
+    }
     if (enabled && counts.incoming > 0 && counts.outgoing > 0) {
       level = escalate(level, 'info');
       reasons.push(t('This will create a merge commit'));
@@ -652,7 +670,7 @@ export function buildBranchActionStates(ctx: BuildContext): ActionsBuildResult {
     const planned =
       source && target
         ? [
-            ...(head && head.fullName !== target.fullName
+            ...(!head || head.fullName !== target.fullName
               ? [gitCmd('switch', target.name)]
               : []),
             gitCmd('merge', source.name)
@@ -661,6 +679,10 @@ export function buildBranchActionStates(ctx: BuildContext): ActionsBuildResult {
 
     const reasons: string[] = [];
     let level: RiskLevel = 'none';
+    if (enabled && target && (!head || head.fullName !== target.fullName)) {
+      level = escalate(level, 'info');
+      reasons.push(t('Switches to {0} first', target.name));
+    }
     if (enabled && !fastForward) {
       level = escalate(level, 'info');
       reasons.push(t('This will create a merge commit'));
@@ -868,6 +890,15 @@ export function buildBranchActionStates(ctx: BuildContext): ActionsBuildResult {
         : [];
 
     const reasons: string[] = [];
+    if (enabled && source && destBranch && source.name !== destBranch) {
+      reasons.push(
+        t(
+          'Pushing {0} to {1}: the branch names differ, so another remote branch is updated.',
+          source.name,
+          destBranch
+        )
+      );
+    }
     if (dest) {
       reasons.push(t('Force push replaces the remote history with your local branch'));
       if (lost > 0) {

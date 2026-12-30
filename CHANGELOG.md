@@ -8,6 +8,14 @@ All notable changes to this project are documented in this file.
 
 - Tighten the confirm dialog spacing.
 
+## [0.55.12] - 2026-12-28
+
+### Fixed
+
+- Pull, sync and merge now always switch to the selected local branch first, including when HEAD is detached, so they no longer run against the wrong ref.
+- Pushing a local branch to a differently named remote branch is now flagged as a warning that names both branches.
+- Deleting an unmerged local branch without "force delete" is rejected with a clear message instead of running `git branch -d`, which git refuses.
+
 ## [0.55.11] - 2026-12-28
 
 ### Fixed
