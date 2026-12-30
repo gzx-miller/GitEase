@@ -433,11 +433,11 @@ body.is-resizing * {
 }
 
 .sync-behind {
-  color: var(--danger);
+  color: var(--accent);
 }
 
 .sync-ahead {
-  color: var(--accent);
+  color: var(--picked);
 }
 
 .sync-icon svg {

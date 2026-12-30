@@ -8,6 +8,12 @@ All notable changes to this project are documented in this file.
 
 - Tighten the confirm dialog spacing.
 
+## [0.55.9] - 2026-12-28
+
+### Changed
+
+- Sync counts are color coded by direction: the pullable count is green and the pushable count is blue, in both the header sync button and the current changes chip.
+
 ## [0.55.8] - 2026-12-28
 
 ### Changed
