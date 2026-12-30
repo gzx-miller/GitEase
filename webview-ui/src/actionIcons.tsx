@@ -120,6 +120,13 @@ export const FLAG_ICON = glyph(
   </>
 );
 
+export const EYE_ICON = glyph(
+  <>
+    <path d="M1.5 8S3.8 4 8 4s6.5 4 6.5 4-2.3 4-6.5 4S1.5 8 1.5 8Z" />
+    <circle cx="8" cy="8" r="1.9" />
+  </>
+);
+
 export const USER_ICON = glyph(
   <>
     <circle cx="8" cy="5" r="2.6" />

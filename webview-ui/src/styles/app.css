@@ -4062,19 +4062,20 @@ input[type='radio']:disabled {
 .mr-item-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   flex: 0 0 auto;
   margin-left: auto;
 }
 
-.mr-action {
-  font-size: 11.5px;
-  padding: 2px 7px;
+.mr-item-actions .icon-button {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
 }
 
-.mr-open {
-  width: 22px;
-  height: 22px;
+.mr-item-actions .icon-button svg {
+  width: 16px;
+  height: 16px;
 }
 
 .mr-diff {

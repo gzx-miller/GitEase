@@ -1537,6 +1537,7 @@ export function App() {
             onLoadMore={loadMoreMergeRequests}
             onOpenCommitFile={openCommitFile}
             onOpenExternal={(url) => post({ type: 'openExternal', url })}
+            onCopy={(text) => post({ type: 'copyText', text })}
           />
         </Accordion>
 

@@ -8,6 +8,12 @@ All notable changes to this project are documented in this file.
 
 - Tighten the confirm dialog spacing.
 
+## [0.55.10] - 2026-12-28
+
+### Changed
+
+- The merge request row actions are now three consistent icon buttons with tooltips and tighter spacing: review, copy link and open page. Review switched from a text button to an eye icon, and the icons render slightly larger.
+
 ## [0.55.9] - 2026-12-28
 
 ### Changed

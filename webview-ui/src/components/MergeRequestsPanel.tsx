@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CHEVRON_RIGHT_ICON, EXTERNAL_LINK_ICON } from '../actionIcons';
+import {
+  CHEVRON_RIGHT_ICON,
+  COPY_ICON,
+  EXTERNAL_LINK_ICON,
+  EYE_ICON
+} from '../actionIcons';
 import type {
   CommitFile,
   MergeRequestMergeOptions,
@@ -32,6 +37,7 @@ interface Props {
   onLoadMore: () => void;
   onOpenCommitFile: (hash: string, file: CommitFile) => void;
   onOpenExternal: (url: string) => void;
+  onCopy: (text: string) => void;
 }
 
 const FILTERS: Array<{ key: MergeRequestFilter; label: string }> = [
@@ -63,7 +69,8 @@ export function MergeRequestsPanel({
   onCloseReview,
   onLoadMore,
   onOpenCommitFile,
-  onOpenExternal
+  onOpenExternal,
+  onCopy
 }: Props) {
   const [source, setSource] = useState(currentBranch ?? '');
 
@@ -279,13 +286,24 @@ export function MergeRequestsPanel({
                     {label === 'open' && (
                       <button
                         type="button"
-                        className="ghost-button mr-action"
+                        className="icon-button mr-action"
+                        title={t('Review')}
+                        aria-label={t('Review')}
                         disabled={approving || merging}
                         onClick={() => onReview(item)}
                       >
-                        {t('Review')}
+                        {EYE_ICON}
                       </button>
                     )}
+                    <button
+                      type="button"
+                      className="icon-button mr-action"
+                      title={t('Copy link')}
+                      aria-label={t('Copy link')}
+                      onClick={() => onCopy(item.url)}
+                    >
+                      {COPY_ICON}
+                    </button>
                     <button
                       type="button"
                       className="icon-button mr-open"
