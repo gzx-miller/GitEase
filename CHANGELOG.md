@@ -8,6 +8,12 @@ All notable changes to this project are documented in this file.
 
 - Tighten the confirm dialog spacing.
 
+## [0.55.11] - 2026-12-28
+
+### Fixed
+
+- Pinned branches, merge request sources and reviewers are now stored in the extension global storage (`pins.json`) instead of the workspace state, so they survive installing a new version and reloading the window. Existing pins are migrated automatically on first start.
+
 ## [0.55.10] - 2026-12-28
 
 ### Changed

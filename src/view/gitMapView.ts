@@ -58,6 +58,33 @@ const COMMIT_DIFF_SCHEME = 'git-branch-map-diff';
 const COMMAND_LOG_KEY = 'gitMapView.commandLog';
 const COMMAND_LOG_LIMIT = 999;
 const COMMAND_LOG_OUTPUT_LIMIT = 4000;
+const PINS_FILE = 'pins.json';
+
+interface PinStore {
+  branches: Record<string, string[]>;
+  members: Record<string, string[]>;
+  mergeRequestSources: Record<string, string[]>;
+}
+
+function sanitizePinMap(value: unknown): Record<string, string[]> {
+  const result: Record<string, string[]> = {};
+  if (!value || typeof value !== 'object') {
+    return result;
+  }
+  for (const [key, list] of Object.entries(value as Record<string, unknown>)) {
+    if (!key || !Array.isArray(list)) {
+      continue;
+    }
+    const clean = list
+      .filter((item): item is string => typeof item === 'string')
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0);
+    if (clean.length > 0) {
+      result[key] = clean;
+    }
+  }
+  return result;
+}
 
 interface BuiltinGitRepository {
   toGitUri(uri: vscode.Uri, ref: string): vscode.Uri;
@@ -183,6 +210,8 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
   private pendingScan = false;
   private lastScanAt = 0;
   private gitDir: string | undefined;
+  private pins: PinStore = { branches: {}, members: {}, mergeRequestSources: {} };
+  private readonly pinsReady: Promise<void>;
   private builtinGitApi: Promise<BuiltinGitApi | undefined> | undefined;
   private runLog: RunLog[] = [];
   private commandLogTimer: NodeJS.Timeout | undefined;
@@ -206,6 +235,7 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
   constructor(private readonly context: vscode.ExtensionContext) {
     this.locale = vscode.env.language;
     this.translate = createTranslator(this.locale);
+    this.pinsReady = this.loadPins();
     context.subscriptions.push(
       vscode.workspace.registerTextDocumentContentProvider(COMMIT_DIFF_SCHEME, {
         provideTextDocumentContent: (uri) =>
@@ -575,6 +605,7 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
   }
 
   private async initialize(): Promise<void> {
+    await this.pinsReady;
     try {
       this.repoList = await discoverRepos();
     } catch {
@@ -630,7 +661,8 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     }
   }
 
-  private sendInit(error?: string): void {
+  private async sendInit(error?: string): Promise<void> {
+    await this.pinsReady;
     this.updateBadge();
     this.post({
       type: 'init',
@@ -647,7 +679,8 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     });
   }
 
-  private sendState(): void {
+  private async sendState(): Promise<void> {
+    await this.pinsReady;
     if (!this.snapshot) {
       return;
     }
@@ -2705,15 +2738,65 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     });
   }
 
+  private pinsUri(): vscode.Uri {
+    return vscode.Uri.joinPath(this.context.globalStorageUri, PINS_FILE);
+  }
+
+  private async loadPins(): Promise<void> {
+    try {
+      const raw = await vscode.workspace.fs.readFile(this.pinsUri());
+      const parsed = JSON.parse(Buffer.from(raw).toString('utf8')) as
+        | Partial<PinStore>
+        | undefined;
+      this.pins = {
+        branches: sanitizePinMap(parsed?.branches),
+        members: sanitizePinMap(parsed?.members),
+        mergeRequestSources: sanitizePinMap(parsed?.mergeRequestSources)
+      };
+      return;
+    } catch {
+      // 全局存储中还没有置顶文件，迁移旧版本保存在 workspaceState 的数据
+    }
+    this.pins = {
+      branches: sanitizePinMap(
+        this.context.workspaceState.get<Record<string, string[]>>(
+          PINNED_BRANCHES_KEY
+        )
+      ),
+      members: sanitizePinMap(
+        this.context.workspaceState.get<Record<string, string[]>>(
+          PINNED_MEMBERS_KEY
+        )
+      ),
+      mergeRequestSources: sanitizePinMap(
+        this.context.workspaceState.get<Record<string, string[]>>(
+          PINNED_MR_SOURCES_KEY
+        )
+      )
+    };
+    await this.savePins();
+  }
+
+  private async savePins(): Promise<void> {
+    try {
+      await vscode.workspace.fs.createDirectory(this.context.globalStorageUri);
+      await vscode.workspace.fs.writeFile(
+        this.pinsUri(),
+        Buffer.from(`${JSON.stringify(this.pins, null, 2)}\n`, 'utf8')
+      );
+    } catch (error) {
+      getOutput().appendLine(
+        `[warn] Failed to save pinned items: ${this.errorText(error)}`
+      );
+    }
+  }
+
   private getPinnedMembers(): string[] {
     const root = this.activeRoot;
     if (!root) {
       return [];
     }
-    const stored = this.context.workspaceState.get<Record<string, string[]>>(
-      PINNED_MEMBERS_KEY
-    );
-    const list = stored?.[root];
+    const list = this.pins.members[root];
     return Array.isArray(list)
       ? list.filter((username) => typeof username === 'string' && username.length > 0)
       : [];
@@ -2724,33 +2807,13 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     if (!root) {
       return;
     }
-    const seen = new Set<string>();
-    const clean: string[] = [];
-    for (const username of usernames) {
-      if (typeof username !== 'string') {
-        continue;
-      }
-      const value = username.trim();
-      if (!value || seen.has(value)) {
-        continue;
-      }
-      seen.add(value);
-      clean.push(value);
-      if (clean.length >= 50) {
-        break;
-      }
-    }
-    const stored = {
-      ...(this.context.workspaceState.get<Record<string, string[]>>(
-        PINNED_MEMBERS_KEY
-      ) ?? {})
-    };
+    const clean = this.cleanPins(usernames);
     if (clean.length > 0) {
-      stored[root] = clean;
+      this.pins.members[root] = clean;
     } else {
-      delete stored[root];
+      delete this.pins.members[root];
     }
-    await this.context.workspaceState.update(PINNED_MEMBERS_KEY, stored);
+    await this.savePins();
   }
 
   private getPinnedBranches(): string[] {
@@ -2758,10 +2821,7 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     if (!root) {
       return [];
     }
-    const stored = this.context.workspaceState.get<Record<string, string[]>>(
-      PINNED_BRANCHES_KEY
-    );
-    const list = stored?.[root];
+    const list = this.pins.branches[root];
     return Array.isArray(list)
       ? list.filter((branch) => typeof branch === 'string' && branch.length > 0)
       : [];
@@ -2772,33 +2832,13 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     if (!root) {
       return;
     }
-    const seen = new Set<string>();
-    const clean: string[] = [];
-    for (const branch of pinned) {
-      if (typeof branch !== 'string') {
-        continue;
-      }
-      const value = branch.trim();
-      if (!value || seen.has(value)) {
-        continue;
-      }
-      seen.add(value);
-      clean.push(value);
-      if (clean.length >= 50) {
-        break;
-      }
-    }
-    const stored = {
-      ...(this.context.workspaceState.get<Record<string, string[]>>(
-        PINNED_BRANCHES_KEY
-      ) ?? {})
-    };
+    const clean = this.cleanPins(pinned);
     if (clean.length > 0) {
-      stored[root] = clean;
+      this.pins.branches[root] = clean;
     } else {
-      delete stored[root];
+      delete this.pins.branches[root];
     }
-    await this.context.workspaceState.update(PINNED_BRANCHES_KEY, stored);
+    await this.savePins();
   }
 
   private getPinnedMergeRequestSources(): string[] {
@@ -2806,10 +2846,7 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     if (!root) {
       return [];
     }
-    const stored = this.context.workspaceState.get<Record<string, string[]>>(
-      PINNED_MR_SOURCES_KEY
-    );
-    const list = stored?.[root];
+    const list = this.pins.mergeRequestSources[root];
     return Array.isArray(list)
       ? list.filter((branch) => typeof branch === 'string' && branch.length > 0)
       : [];
@@ -2820,36 +2857,37 @@ export class GitMapViewProvider implements vscode.WebviewViewProvider {
     if (!root) {
       return;
     }
+    const clean = this.cleanPins(pinned);
+    if (clean.length > 0) {
+      this.pins.mergeRequestSources[root] = clean;
+    } else {
+      delete this.pins.mergeRequestSources[root];
+    }
+    await this.savePins();
+  }
+
+  private cleanPins(values: string[]): string[] {
     const seen = new Set<string>();
     const clean: string[] = [];
-    for (const branch of pinned) {
-      if (typeof branch !== 'string') {
+    for (const value of values) {
+      if (typeof value !== 'string') {
         continue;
       }
-      const value = branch.trim();
-      if (!value || seen.has(value)) {
+      const trimmed = value.trim();
+      if (!trimmed || seen.has(trimmed)) {
         continue;
       }
-      seen.add(value);
-      clean.push(value);
+      seen.add(trimmed);
+      clean.push(trimmed);
       if (clean.length >= 50) {
         break;
       }
     }
-    const stored = {
-      ...(this.context.workspaceState.get<Record<string, string[]>>(
-        PINNED_MR_SOURCES_KEY
-      ) ?? {})
-    };
-    if (clean.length > 0) {
-      stored[root] = clean;
-    } else {
-      delete stored[root];
-    }
-    await this.context.workspaceState.update(PINNED_MR_SOURCES_KEY, stored);
+    return clean;
   }
 
   private async handleGetProjectMembers(requestId: number): Promise<void> {
+    await this.pinsReady;
     const result = this.service
       ? await listProjectMembers(this.service)
       : { provider: 'unknown' as const, items: [], error: 'no-remote' };
