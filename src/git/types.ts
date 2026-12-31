@@ -72,6 +72,7 @@ export type OperationKind = 'merge' | 'rebase' | 'cherry-pick' | 'none';
 export interface OperationState {
   kind: OperationKind;
   conflictedFiles: string[];
+  message?: string;
 }
 
 export interface RepoSnapshot {

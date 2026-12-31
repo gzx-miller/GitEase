@@ -8,6 +8,12 @@ All notable changes to this project are documented in this file.
 
 - Tighten the confirm dialog spacing.
 
+## [0.55.13] - 2026-12-28
+
+### Added
+
+- The commit message box is prefilled with git's merge message (e.g. `Merge remote-tracking branch 'origin/main' into feature`) while a merge or cherry-pick is in progress, and cleared again once it ends. Manually edited messages are never overwritten.
+
 ## [0.55.12] - 2026-12-28
 
 ### Fixed

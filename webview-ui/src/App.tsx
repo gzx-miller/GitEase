@@ -153,6 +153,22 @@ export function App() {
   const lastCommitKey = useRef('');
   const lastSelectionKey = useRef('');
   const [commitMessage, setCommitMessage] = useState('');
+  const autoCommitMessage = useRef('');
+  useEffect(() => {
+    const operation = state.snapshot?.operationState;
+    const message =
+      operation && (operation.kind === 'merge' || operation.kind === 'cherry-pick')
+        ? operation.message ?? ''
+        : '';
+    const previous = autoCommitMessage.current;
+    autoCommitMessage.current = message;
+    setCommitMessage((current) =>
+      current === '' || current === previous ? message : current
+    );
+  }, [
+    state.snapshot?.operationState.kind,
+    state.snapshot?.operationState.message
+  ]);
   const [generatingCommitMessage, setGeneratingCommitMessage] = useState(false);
   const [checkoutBranch, setCheckoutBranch] = useState<string | null>(null);
   const commitMessageRequestId = useRef(0);
